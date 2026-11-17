@@ -155,23 +155,23 @@
         <!-- TARJETAS DE CONTEO -->
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
           <div onclick="zoomToPendingPoints()" class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-500 transition">
-            <p class="text-[10px] font-bold text-slate-400 uppercase">⏳ Pendientes</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase"><i class="fa-solid fa-hourglass-half mr-1"></i> Pendientes</p>
             <p class="text-lg font-black text-slate-700" id="cntPendientes">0</p>
           </div>
           <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-sm">
-            <p class="text-[10px] font-bold text-emerald-600 uppercase">✅ Entregados</p>
+            <p class="text-[10px] font-bold text-emerald-600 uppercase"><i class="fa-solid fa-circle-check mr-1"></i> Entregados</p>
             <p class="text-lg font-black text-emerald-700" id="cntEntregados">0</p>
           </div>
           <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm">
-            <p class="text-[10px] font-bold text-rose-600 uppercase">❌ Rechazados</p>
+            <p class="text-[10px] font-bold text-rose-600 uppercase"><i class="fa-solid fa-circle-xmark mr-1"></i> Rechazados</p>
             <p class="text-lg font-black text-rose-700" id="cntRechazados">0</p>
           </div>
           <div class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 shadow-sm">
-            <p class="text-[10px] font-bold text-orange-600 uppercase">🟧 Parciales</p>
+            <p class="text-[10px] font-bold text-orange-600 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
             <p class="text-lg font-black text-orange-700" id="cntParciales">0</p>
           </div>
           <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 shadow-sm col-span-2 sm:col-span-1">
-            <p class="text-[10px] font-bold text-indigo-600 uppercase">🔁 Repasos</p>
+            <p class="text-[10px] font-bold text-indigo-600 uppercase"><i class="fa-solid fa-rotate-right mr-1"></i> Repasos</p>
             <p class="text-lg font-black text-indigo-700" id="cntRepasos">0</p>
           </div>
         </div>
@@ -218,7 +218,7 @@
             </div>
           </div>
 
-          <div id="routeHint" class="hidden bg-blue-50 border border-blue-200 text-blue-800 rounded-xl px-3 py-1.5 text-xs font-bold shrink-0">🧭 Modo ruta: toca los puntos en orden. Toca de nuevo un punto marcado para quitarlo solo a él. Al terminar pulsa "Terminar ruta". El tachito 🗑 borra toda la ruta.</div>
+          <div id="routeHint" class="hidden bg-blue-50 border border-blue-200 text-blue-800 rounded-xl px-3 py-1.5 text-xs font-bold shrink-0"><i class="fa-solid fa-route mr-1"></i> Modo ruta: toca los puntos en orden. Toca de nuevo un punto marcado para quitarlo solo a él. Al terminar pulsa "Terminar ruta". El tachito <i class="fa-solid fa-trash-can "></i> borra toda la ruta.</div>
 
           <!-- MAPA + BOLETA ACOPLADA (lado a lado en PC, arriba/abajo en celular) -->
           <div id="mapShell" class="flex flex-col md:flex-row gap-3 w-full h-[650px]">
@@ -276,7 +276,7 @@
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h3 class="font-bold text-slate-800 text-xs uppercase flex items-center gap-2"><i class="fa-solid fa-truck text-amber-500"></i> Liquidación de Ruta</h3>
           <select id="adminRouteSelect" onchange="selectAdminRoute(this.value)" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-slate-50 outline-none">
-            <option value="ALL">🌐 Ver Todas las Rutas</option>
+            <option value="ALL">Ver todas las rutas</option>
           </select>
         </div>
         <div id="routeKeysList" class="flex flex-wrap gap-2 text-xs font-bold pt-1"></div>
@@ -285,27 +285,27 @@
       <!-- TARJETAS DE CONTEO ADMIN -->
       <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
         <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[10px] font-bold text-slate-400 uppercase">📍 Total Clientes</p>
+          <p class="text-[10px] font-bold text-slate-400 uppercase"><i class="fa-solid fa-location-dot mr-1"></i> Total Clientes</p>
           <p class="text-base font-black text-slate-700" id="adminCntTotal">0</p>
         </div>
         <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[10px] font-bold text-slate-500 uppercase">⏳ Pendientes</p>
+          <p class="text-[10px] font-bold text-slate-500 uppercase"><i class="fa-solid fa-hourglass-half mr-1"></i> Pendientes</p>
           <p class="text-base font-black text-slate-700" id="adminCntPend">0</p>
         </div>
         <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-sm">
-          <p class="text-[10px] font-bold text-emerald-600 uppercase">✅ Entregados</p>
+          <p class="text-[10px] font-bold text-emerald-600 uppercase"><i class="fa-solid fa-circle-check mr-1"></i> Entregados</p>
           <p class="text-base font-black text-emerald-700" id="adminCntEnt">0</p>
         </div>
         <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm">
-          <p class="text-[10px] font-bold text-rose-600 uppercase">❌ Rechazados</p>
+          <p class="text-[10px] font-bold text-rose-600 uppercase"><i class="fa-solid fa-circle-xmark mr-1"></i> Rechazados</p>
           <p class="text-base font-black text-rose-700" id="adminCntRech">0</p>
         </div>
         <div class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 shadow-sm">
-          <p class="text-[10px] font-bold text-orange-600 uppercase">🟧 Parciales</p>
+          <p class="text-[10px] font-bold text-orange-600 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
           <p class="text-base font-black text-orange-700" id="adminCntParc">0</p>
         </div>
         <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 shadow-sm">
-          <p class="text-[10px] font-bold text-indigo-600 uppercase">🔁 Repasos</p>
+          <p class="text-[10px] font-bold text-indigo-600 uppercase"><i class="fa-solid fa-rotate-right mr-1"></i> Repasos</p>
           <p class="text-base font-black text-indigo-700" id="adminCntRep">0</p>
         </div>
       </div>
@@ -325,7 +325,7 @@
           <p class="text-lg font-black text-rose-700" id="adminTotalRechazado">S/ 0.00</p>
         </div>
         <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 shadow-sm">
-          <p class="text-[10px] font-bold text-indigo-600 uppercase">💵 Dinero a Caja</p>
+          <p class="text-[10px] font-bold text-indigo-600 uppercase"><i class="fa-solid fa-wallet mr-1"></i> Dinero a Caja</p>
           <p class="text-lg font-black text-indigo-700" id="adminDineroCaja">S/ 0.00</p>
         </div>
       </div>
@@ -462,7 +462,7 @@
       if (tab === 'admin') setTimeout(() => { initAdminLMap(); loadAdminData(); }, 150);
       else if (tab === 'driver' && driverLMap) setTimeout(() => { driverLMap.invalidateSize(); }, 150);
     }
-    function requestAdminAccess() { if (prompt("🔒 Contraseña de Administrador:") === ADMIN_PASSWORD) switchTab('admin'); }
+    function requestAdminAccess() { if (prompt("Contraseña de Administrador:") === ADMIN_PASSWORD) switchTab('admin'); }
 
     // ---------- PARSEO DE CSV ----------
     function detectDelimiter(line) {
@@ -640,11 +640,11 @@
           await db.collection('routes').doc(code).set({ code, clients: routesMap[code] }, { merge: true });
         }
         status.className = "text-xs font-bold text-emerald-600";
-        status.innerText = `✅ Rutas cargadas (${parsedClients.length} clientes).`;
+        status.innerText = `Rutas cargadas (${parsedClients.length} clientes).`;
         loadAdminData();
       } catch (err) {
         status.className = "text-xs font-bold text-rose-600";
-        status.innerText = "❌ Error al cargar: " + err.message;
+        status.innerText = "Error al cargar: " + err.message;
       }
     }
 
@@ -678,14 +678,14 @@
           if (modified) await db.collection('routes').doc(doc.id).update({ clients });
         }
         const detalle = info.descMissing
-          ? ` ⚠️ No encontré la columna con el nombre del producto (solo se muestra "${info.desc}"). Columnas de tu CSV: ${(info.headers || []).join(' | ')}.`
+          ? ` Atención: no encontré la columna con el nombre del producto (solo se muestra "${info.desc}"). Columnas de tu CSV: ${(info.headers || []).join(' | ')}.`
           : ` Producto: "${info.desc}"${info.cod ? ` · Código: "${info.cod}"` : ''}.`;
         status.className = "text-xs font-bold text-emerald-600";
-        status.innerText = `✅ Comprobantes vinculados a ${updatedCount} clientes.${detalle}${staleLeft ? ' ⚠️ ' + staleLeft + ' clientes siguen con solo códigos porque no están en este archivo.' : ''}`;
+        status.innerText = `Comprobantes vinculados a ${updatedCount} clientes.${detalle}${staleLeft ? ' Atención: ' + staleLeft + ' clientes siguen con solo códigos porque no están en este archivo.' : ''}`;
         loadAdminData();
       } catch (err) {
         status.className = "text-xs font-bold text-rose-600";
-        status.innerText = "❌ Error al cargar: " + err.message;
+        status.innerText = "Error al cargar: " + err.message;
       }
     }
 
@@ -695,7 +695,7 @@
       const batch = db.batch();
       snapshot.forEach(doc => batch.delete(doc.ref));
       await batch.commit();
-      alert("✅ Datos eliminados."); loadAdminData();
+      alert("Datos eliminados."); loadAdminData();
     }
 
     // ---------- CARGA CHOFER ----------
@@ -704,8 +704,8 @@
       if (!inputCode) return alert("Ingresa tu código de ruta.");
       let docSnap;
       try { docSnap = await db.collection('routes').doc(inputCode).get(); }
-      catch (e) { return alert("❌ No se pudo conectar: " + e.message); }
-      if (!docSnap.exists) return alert(`❌ La ruta #${inputCode} no existe.`);
+      catch (e) { return alert("No se pudo conectar: " + e.message); }
+      if (!docSnap.exists) return alert(`La ruta #${inputCode} no existe.`);
 
       if (unsubscribeRoute) { unsubscribeRoute(); unsubscribeRoute = null; }
       currentDocId = docSnap.id;
@@ -1087,30 +1087,34 @@
         </div>`;
 
       const stale = isStaleItems(c);
-      const staleHtml = stale ? '<div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-lg p-2 font-bold text-[11px]">⚠️ Esta boleta quedó guardada solo con códigos (carga antigua). En Vista Admin vuelve a cargar los Comprobantes para ver los nombres.</div>' : '';
+      const staleHtml = stale ? '<div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-lg p-2 font-bold text-[11px]"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Esta boleta quedó guardada solo con códigos (carga antigua). En Vista Admin vuelve a cargar los Comprobantes para ver los nombres.</div>' : '';
       const content = document.getElementById('sidePanelContent');
       const prevTop = content.scrollTop;
       const nItems = c.items && c.items.length ? c.items.length : 0;
       const showProducts = showBoleta || c.estado === 'PARCIAL';
       panel.dataset.boleta = showProducts ? '1' : '0';
       const toggleBtn = c.estado === 'PARCIAL'
-        ? `<p class="font-bold text-orange-700 text-[13px] bg-orange-50 border border-orange-200 rounded-lg px-3 py-2">🟧 Parcial: indica qué productos y cuántas unidades se rechazan (${nItems} productos)</p>`
+        ? `<p class="font-bold text-orange-700 text-[13px] bg-orange-50 border border-orange-200 rounded-lg px-3 py-2"><i class="fa-solid fa-box-open mr-1"></i> Parcial: indica qué productos y cuántas unidades se rechazan (${nItems} productos)</p>`
         : `<button onclick="toggleBoleta()" class="w-full flex items-center justify-between gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700 text-[14px]">
-             <span>${showBoleta ? '🙈 Ocultar boleta de productos' : '👁 Ver boleta de productos'} (${nItems})</span>
+             <span><i class="fa-solid ${showBoleta ? 'fa-eye-slash' : 'fa-eye'} mr-1.5"></i>${showBoleta ? 'Ocultar boleta de productos' : 'Ver boleta de productos'} (${nItems})</span>
              <span class="w-11 h-6 rounded-full ${showBoleta ? 'bg-emerald-500' : 'bg-slate-400'} relative shrink-0"><span class="absolute top-0.5 ${showBoleta ? 'left-[22px]' : 'left-0.5'} w-5 h-5 rounded-full bg-white shadow"></span></span>
            </button>`;
       content.innerHTML = `${staleHtml}${toggleBtn}${showProducts ? itemsHtml : ''}`;
       content.scrollTop = (lastPanelIdx === idx) ? prevTop : 0;
       lastPanelIdx = idx;
 
+      const needsReport = c.estado === 'RECHAZADO' || c.estado === 'CERRADO' || c.estado === 'PARCIAL';
+      const waBtn = needsReport
+        ? `<button onclick="sendWhatsAppReport(${c._idx})" class="w-full bg-[#128C7E] hover:bg-[#0f766b] text-white font-bold py-2.5 rounded-xl transition text-[12px] uppercase tracking-wide"><i class="fa-brands fa-whatsapp text-base mr-1.5"></i> Enviar reporte por WhatsApp</button>`
+        : '';
       document.getElementById('sidePanelActions').innerHTML = `
         <div class="grid grid-cols-4 gap-2">
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'ENTREGADO')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg">✅</span>ENTREGADO</button>
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'RECHAZADO')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg">❌</span>RECHAZAR</button>
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'PARCIAL')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg">🟧</span>PARCIAL</button>
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'REPASO')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg">🔁</span>REPASO</button>
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'ENTREGADO')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-check"></i></span>ENTREGADO</button>
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'RECHAZADO')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-xmark"></i></span>RECHAZAR</button>
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'PARCIAL')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-box-open"></i></span>PARCIAL</button>
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'REPASO')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-rotate-right"></i></span>REPASO</button>
         </div>
-        <button onclick="updateClientCompleteStatus(${c._idx}, 'PENDIENTE')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl transition text-[11px] uppercase tracking-wide">⏳ Marcar Pendiente (Restablecer)</button>`;
+        <button onclick="updateClientCompleteStatus(${c._idx}, 'PENDIENTE')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl transition text-[11px] uppercase tracking-wide"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Marcar Pendiente (Restablecer)</button>${waBtn}`;
 
       updateTraceButton();
       if (scrollToMap && !mapExpanded) {
@@ -1204,6 +1208,32 @@
       renderClientsList();
       updateStatusCounters();
       selectClientForSidePanel(idx);
+    }
+
+    // ---------- REPORTE A WHATSAPP (rechazo / parcial) ----------
+    function buildWhatsAppReport(c) {
+      const money2 = n => (Number(n) || 0).toFixed(2);
+      const f = computeFinancials([c]);
+      const lines = [
+        'Transporte: ' + (currentRouteCode || ''),
+        'Vendedor: ' + (c.vendedor || ''),
+        'Cliente: ' + (c.codCliente || ''),
+        'Subtotal: S/ ' + money2(f.prog)
+      ];
+      if (c.estado === 'PARCIAL') {
+        lines.push('Rechazado: S/ ' + money2(f.rech));
+        (c.items || []).filter(it => it.cantRechazada > 0).forEach(it => {
+          lines.push('- ' + fmtQtyExcel(it.cantRechazada) + ' ' + (it.articulo || it.codArticulo || ''));
+        });
+        lines.push('Motivo: Entrega parcial');
+      } else {
+        lines.push('Motivo: ' + (c.obs || 'Rechazado'));
+      }
+      return lines.join('\n');
+    }
+    function sendWhatsAppReport(idx) {
+      const c = currentClientsData[idx]; if (!c) return;
+      window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildWhatsAppReport(c)), '_blank');
     }
 
     // ---------- PANEL DE BOLETA EN CELULAR (3 tamaños) ----------
@@ -1418,7 +1448,7 @@
         const age = truckAgeSec(t);
         const live = t.online !== false && age !== null && age < 180;
         const color = live ? '#16a34a' : '#64748b';
-        const icon = L.divIcon({ className: 'truck-wrap', html: '<div class="truck-pin" style="background:' + color + '">🚚 ' + esc(id) + '</div>', iconSize: [0, 0] });
+        const icon = L.divIcon({ className: 'truck-wrap', html: '<div class="truck-pin" style="background:' + color + '"><i class="fa-solid fa-truck"></i> ' + esc(id) + '</div>', iconSize: [0, 0] });
         const tip = '<b>Ruta ' + esc(id) + '</b><br>' + fmtAge(age) + (t.speed !== null && t.speed !== undefined ? ' · ' + t.speed + ' km/h' : '') + (live ? '' : '<br>(sin señal reciente)');
         let m = truckMarkers[id];
         if (!m) {
@@ -1428,12 +1458,12 @@
         } else {
           m.setLatLng([t.lat, t.lon]); m.setIcon(icon); m.setTooltipContent(tip);
         }
-        chips.push('<button data-id="' + esc(id) + '" onclick="focusTruck(this.dataset.id)" class="px-3 py-1 rounded-xl border bg-white shadow-sm hover:bg-indigo-50 ' + (live ? 'border-emerald-300 text-emerald-700' : 'border-slate-300 text-slate-500') + '">🚚 Ruta ' + esc(id) + ' · ' + fmtAge(age) + '</button>');
+        chips.push('<button data-id="' + esc(id) + '" onclick="focusTruck(this.dataset.id)" class="px-3 py-1 rounded-xl border bg-white shadow-sm hover:bg-indigo-50 ' + (live ? 'border-emerald-300 text-emerald-700' : 'border-slate-300 text-slate-500') + '"><i class="fa-solid fa-truck mr-1"></i> Ruta ' + esc(id) + ' · ' + fmtAge(age) + '</button>');
       });
       Object.keys(truckMarkers).forEach(id => { if (!seen.has(id)) { adminTruckLayer.removeLayer(truckMarkers[id]); delete truckMarkers[id]; } });
       const list = document.getElementById('truckList');
       if (!list) return;
-      if (chips.length > 1) chips.unshift('<button onclick="fitTrucks()" class="px-3 py-1 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-700 shadow-sm">📍 Ver todos</button>');
+      if (chips.length > 1) chips.unshift('<button onclick="fitTrucks()" class="px-3 py-1 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-700 shadow-sm"><i class="fa-solid fa-location-crosshairs mr-1"></i> Ver todos</button>');
       list.innerHTML = chips.length ? chips.join('') : '<span class="text-slate-400 font-normal">Ningún camión ha enviado ubicación todavía.</span>';
     }
     function focusTruck(id) { const t = trucksData[id]; if (t && adminLMap) adminLMap.setView([t.lat, t.lon], 16); }
@@ -1451,7 +1481,7 @@
       Object.values(adminAllRoutesMap).forEach(list => list.forEach(c => { if (isStaleItems(c)) n++; }));
       if (!n) { el.classList.add('hidden'); el.innerHTML = ''; return; }
       el.classList.remove('hidden');
-      el.innerHTML = '⚠️ ' + n + ' clientes tienen la boleta guardada solo con códigos (carga antigua). Sube tu archivo en "2. Cargar Comprobantes" para que salgan los nombres de producto.';
+      el.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> ' + n + ' clientes tienen la boleta guardada solo con códigos (carga antigua). Sube tu archivo en "2. Cargar Comprobantes" para que salgan los nombres de producto.';
     }
 
     // ---------- VISTA ADMIN ----------
@@ -1471,7 +1501,7 @@
       db.collection('routes').get().then(snapshot => {
         const keysDiv = document.getElementById('routeKeysList');
         const selectElem = document.getElementById('adminRouteSelect');
-        keysDiv.innerHTML = ''; selectElem.innerHTML = '<option value="ALL">🌐 Ver Todas las Rutas</option>';
+        keysDiv.innerHTML = ''; selectElem.innerHTML = '<option value="ALL">Ver todas las rutas</option>';
         adminAllRoutesMap = {};
 
         if (snapshot.empty) {
