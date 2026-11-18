@@ -13,6 +13,7 @@
   <!-- LEAFLET MAPS CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <!-- LEAFLET ROUTING MACHINE -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
@@ -162,11 +163,11 @@
             <p class="text-[10px] font-bold text-emerald-600 uppercase"><i class="fa-solid fa-circle-check mr-1"></i> Entregados</p>
             <p class="text-lg font-black text-emerald-700" id="cntEntregados">0</p>
           </div>
-          <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm">
+          <div onclick="showRejections('driver')" title="Ver detalle" class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm cursor-pointer active:scale-95 transition">
             <p class="text-[10px] font-bold text-rose-600 uppercase"><i class="fa-solid fa-circle-xmark mr-1"></i> Rechazados</p>
             <p class="text-lg font-black text-rose-700" id="cntRechazados">0</p>
           </div>
-          <div class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 shadow-sm">
+          <div onclick="showRejections('driver')" title="Ver detalle" class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 shadow-sm cursor-pointer active:scale-95 transition">
             <p class="text-[10px] font-bold text-orange-600 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
             <p class="text-lg font-black text-orange-700" id="cntParciales">0</p>
           </div>
@@ -275,9 +276,12 @@
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3 border-l-4 border-amber-500">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h3 class="font-bold text-slate-800 text-xs uppercase flex items-center gap-2"><i class="fa-solid fa-truck text-amber-500"></i> Liquidación de Ruta</h3>
-          <select id="adminRouteSelect" onchange="selectAdminRoute(this.value)" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-slate-50 outline-none">
-            <option value="ALL">Ver todas las rutas</option>
-          </select>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="exportRejectionsExcel('admin')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-file-excel mr-1"></i> Exportar rechazos (Excel)</button>
+            <select id="adminRouteSelect" onchange="selectAdminRoute(this.value)" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-slate-50 outline-none">
+              <option value="ALL">Ver todas las rutas</option>
+            </select>
+          </div>
         </div>
         <div id="routeKeysList" class="flex flex-wrap gap-2 text-xs font-bold pt-1"></div>
       </div>
@@ -296,11 +300,11 @@
           <p class="text-[10px] font-bold text-emerald-600 uppercase"><i class="fa-solid fa-circle-check mr-1"></i> Entregados</p>
           <p class="text-base font-black text-emerald-700" id="adminCntEnt">0</p>
         </div>
-        <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm">
+        <div onclick="showRejections('admin')" title="Ver detalle" class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm cursor-pointer active:scale-95 transition">
           <p class="text-[10px] font-bold text-rose-600 uppercase"><i class="fa-solid fa-circle-xmark mr-1"></i> Rechazados</p>
           <p class="text-base font-black text-rose-700" id="adminCntRech">0</p>
         </div>
-        <div class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 shadow-sm">
+        <div onclick="showRejections('admin')" title="Ver detalle" class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 shadow-sm cursor-pointer active:scale-95 transition">
           <p class="text-[10px] font-bold text-orange-600 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
           <p class="text-base font-black text-orange-700" id="adminCntParc">0</p>
         </div>
@@ -343,6 +347,21 @@
     </section>
 
   </main>
+
+  <!-- DETALLE DE RECHAZOS -->
+  <div id="rejectModal" class="hidden fixed inset-0 bg-slate-900/60 flex items-end sm:items-center justify-center" style="z-index:100000" onclick="if(event.target===this) closeRejections()">
+    <div class="bg-white w-full sm:max-w-2xl max-h-[90dvh] sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50">
+        <h3 class="font-black text-slate-800 text-base"><i class="fa-solid fa-ban text-rose-600 mr-1.5"></i><span id="rejectTitle">Rechazos</span></h3>
+        <div class="flex items-center gap-2">
+          <button id="rejectExportBtn" onclick="exportRejectionsExcel(rejScope)" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-file-excel"></i> Excel</button>
+          <button onclick="closeRejections()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 font-bold text-sm bg-white"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+        </div>
+      </div>
+      <div id="rejectSummary" class="px-4 py-2 text-sm font-bold text-slate-600 border-b border-slate-100"></div>
+      <div id="rejectList" class="overflow-y-auto p-3 space-y-2"></div>
+    </div>
+  </div>
 
   <script>
     const ADMIN_PASSWORD = "bra151106";
@@ -1211,11 +1230,11 @@
     }
 
     // ---------- REPORTE A WHATSAPP (rechazo / parcial) ----------
-    function buildWhatsAppReport(c) {
+    function buildWhatsAppReport(c, routeCode) {
       const money2 = n => (Number(n) || 0).toFixed(2);
       const f = computeFinancials([c]);
       const lines = [
-        'Transporte: ' + (currentRouteCode || ''),
+        'Transporte: ' + (routeCode || currentRouteCode || ''),
         'Vendedor: ' + (c.vendedor || ''),
         'Cliente: ' + (c.codCliente || ''),
         'Subtotal: S/ ' + money2(f.prog)
@@ -1235,6 +1254,109 @@
       const c = currentClientsData[idx]; if (!c) return;
       window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildWhatsAppReport(c)), '_blank');
     }
+
+    // ---------- DETALLE DE RECHAZOS (chofer y admin) ----------
+    let rejList = [], rejFilter = 'ALL', rejScope = 'driver';
+    function collectRejections(scope) {
+      const list = [];
+      const take = (clients, route) => clients.forEach(c => {
+        if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO' || c.estado === 'PARCIAL') list.push({ c, route, scope });
+      });
+      let title, file;
+      if (scope === 'admin') {
+        if (selectedAdminRouteKey === 'ALL') { Object.keys(adminAllRoutesMap).forEach(r => take(adminAllRoutesMap[r], r)); title = 'Rechazos · todas las rutas'; file = 'Rechazos_Todas_las_rutas'; }
+        else { take(adminAllRoutesMap[selectedAdminRouteKey] || [], selectedAdminRouteKey); title = 'Rechazos · Ruta ' + selectedAdminRouteKey; file = 'Rechazos_Ruta' + selectedAdminRouteKey; }
+      } else { take(currentClientsData, currentRouteCode); title = 'Rechazos · Ruta ' + currentRouteCode; file = 'Rechazos_Ruta' + currentRouteCode; }
+      return { list, title, file };
+    }
+    function showRejections(scope, filter) {
+      rejFilter = filter || 'ALL'; rejScope = scope;
+      const col = collectRejections(scope); rejList = col.list;
+      document.getElementById('rejectExportBtn').classList.toggle('hidden', scope !== 'admin');
+      document.getElementById('rejectTitle').innerText = col.title;
+      document.getElementById('rejectModal').classList.remove('hidden');
+      renderRejections();
+    }
+    function setRejFilter(f) { rejFilter = f; renderRejections(); }
+
+    // ---- Exportar rechazos a Excel (hoja 1: clientes, hoja 2: productos rechazados)
+    function exportRejectionsExcel(scope) {
+      const col = collectRejections(scope || 'admin');
+      if (!col.list.length) { alert('No hay rechazos para exportar.'); return; }
+      const d = new Date(); const pad = n => String(n).padStart(2, '0');
+      const fecha = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+      const clientes = [], productos = [];
+      col.list.forEach(({ c, route }) => {
+        const f = computeFinancials([c]);
+        const parcial = c.estado === 'PARCIAL';
+        clientes.push({
+          'Fecha': fecha, 'Ruta': route, 'SEC': c.sec, 'Cód. Cliente': c.codCliente, 'Cliente': c.name,
+          'Vendedor': c.vendedor, 'Tipo': parcial ? 'Parcial' : 'Rechazo total',
+          'Subtotal boleta': r2(f.prog), 'Monto rechazado': r2(f.rech),
+          'Motivo': parcial ? 'Entrega parcial' : (c.obs || 'Rechazado'), 'Dirección': c.domicilio || ''
+        });
+        (c.items || []).filter(it => it.cantRechazada > 0).forEach(it => {
+          const sp = splitQty(it.cantRechazada);
+          productos.push({
+            'Fecha': fecha, 'Ruta': route, 'Cód. Cliente': c.codCliente, 'Cliente': c.name, 'Vendedor': c.vendedor,
+            'Cód. Artículo': it.codArticulo || '', 'Producto': it.articulo || '',
+            'Cant. rechazada': Math.round(it.cantRechazada * 1000) / 1000, 'Paquetes': sp.paq, 'Unidades': sp.und,
+            'Importe rechazado': r2((it.subtotalOriginal || 0) - (it.subtotalActual || 0)),
+            'Motivo': parcial ? 'Entrega parcial' : (c.obs || 'Rechazado')
+          });
+        });
+      });
+      const name = col.file + '_' + fecha;
+      if (window.XLSX) {
+        const wb = XLSX.utils.book_new();
+        const w1 = XLSX.utils.json_to_sheet(clientes);
+        w1['!cols'] = [10, 7, 6, 12, 38, 9, 14, 14, 15, 30, 40].map(w => ({ wch: w }));
+        XLSX.utils.book_append_sheet(wb, w1, 'Rechazos');
+        const w2 = XLSX.utils.json_to_sheet(productos.length ? productos : [{ 'Aviso': 'Sin productos rechazados' }]);
+        w2['!cols'] = [10, 7, 12, 38, 9, 13, 44, 14, 10, 10, 16, 30].map(w => ({ wch: w }));
+        XLSX.utils.book_append_sheet(wb, w2, 'Productos');
+        XLSX.writeFile(wb, name + '.xlsx');
+      } else {   // respaldo si no cargó la librería: CSV que Excel abre directo
+        const esc_ = v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+        const keys = Object.keys(clientes[0]);
+        const csv = '\ufeff' + keys.map(esc_).join(';') + '\n' + clientes.map(r => keys.map(k => esc_(r[k])).join(';')).join('\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = name + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      }
+    }
+    function renderRejections() {
+      const all = rejList;
+      const rows = all.filter(r => rejFilter === 'ALL' || (rejFilter === 'TOTAL' ? r.c.estado !== 'PARCIAL' : r.c.estado === 'PARCIAL'));
+      const nTot = all.filter(r => r.c.estado !== 'PARCIAL').length, nPar = all.length - nTot;
+      const money_ = rows.reduce((a, r) => a + computeFinancials([r.c]).rech, 0);
+      const chip = (f, label) => `<button onclick="setRejFilter('${f}')" class="px-3 py-1 rounded-full border text-xs font-bold ${rejFilter === f ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300'}">${label}</button>`;
+      document.getElementById('rejectSummary').innerHTML =
+        `<div class="flex flex-wrap gap-2 mb-1.5">${chip('ALL', 'Todos (' + all.length + ')')}${chip('TOTAL', 'Rechazo total (' + nTot + ')')}${chip('PARCIAL', 'Parciales (' + nPar + ')')}</div>` +
+        `Monto rechazado: <span class="text-rose-600">S/ ${money(money_)}</span>`;
+      document.getElementById('rejectList').innerHTML = rows.length ? rows.map(r => {
+        const c = r.c, k = all.indexOf(r), f = computeFinancials([c]);
+        const prods = c.estado === 'PARCIAL' ? (c.items || []).filter(it => it.cantRechazada > 0).map(it =>
+          `<li class="text-[12px] text-slate-600">${fmtQtyExcel(it.cantRechazada)} · ${esc(it.articulo || it.codArticulo || '')}</li>`).join('') : '';
+        return `<div class="border border-slate-200 rounded-xl p-3 ${c.estado === 'PARCIAL' ? 'bg-orange-50/60' : 'bg-rose-50/60'}">
+          <div class="flex justify-between items-start gap-2">
+            <p class="font-black text-slate-900 text-sm">#${esc(c.sec)} · ${esc(c.name)}</p>
+            <span class="status-badge status-${c.estado} shrink-0">${c.estado}</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Cód: ${esc(c.codCliente)} · Vend: ${esc(c.vendedor)}${scopeAdmin(r) ? ' · Ruta ' + esc(r.route) : ''}</p>
+          <p class="text-sm font-bold text-rose-700 mt-1">Rechazado: S/ ${money(f.rech)} <span class="text-slate-400 font-semibold">de S/ ${money(f.prog)}</span></p>
+          <p class="text-xs font-bold text-slate-700">Motivo: ${esc(c.estado === 'PARCIAL' ? 'Entrega parcial' : (c.obs || 'Rechazado'))}</p>
+          ${prods ? `<ul class="mt-1 list-disc pl-5">${prods}</ul>` : ''}
+          <div class="flex gap-2 mt-2">
+            <button onclick="sendRejWA(${k})" class="flex-1 bg-[#128C7E] text-white font-bold py-2 rounded-lg text-xs"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button>
+            ${r.scope === 'driver' ? `<button onclick="focusRej(${k})" class="flex-1 bg-slate-100 border border-slate-300 text-slate-700 font-bold py-2 rounded-lg text-xs"><i class="fa-solid fa-location-dot mr-1"></i> Ver en mapa</button>` : ''}
+          </div></div>`;
+      }).join('') : '<p class="text-center text-slate-400 font-semibold py-8">No hay rechazos.</p>';
+    }
+    function scopeAdmin(r) { return r.scope === 'admin' && selectedAdminRouteKey === 'ALL'; }
+    function sendRejWA(k) { const r = rejList[k]; if (r) window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildWhatsAppReport(r.c, r.route)), '_blank'); }
+    function focusRej(k) { const r = rejList[k]; if (!r) return; closeRejections(); selectClientForSidePanel(r.c._idx, true, true); }
+    function closeRejections() { document.getElementById('rejectModal').classList.add('hidden'); }
 
     // ---------- PANEL DE BOLETA EN CELULAR (3 tamaños) ----------
     function isMobile() { return window.matchMedia('(max-width: 767px)').matches; }
@@ -1284,9 +1406,6 @@
             <div class="flex justify-between items-center pt-2 gap-2">
               <span class="text-xs font-bold text-emerald-700">Total a Cobrar: S/ ${money(totalActual)}</span>
               <div class="flex items-center gap-2">
-                <button onclick="event.stopPropagation(); toggleSelectRoutePoint(${c._idx})" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${inRoute ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-blue-50 text-blue-700 border-blue-200'}">
-                  <i class="fa-solid fa-route"></i> ${inRoute ? 'Quitar de ruta' : 'Trazar'}
-                </button>
                 <span class="text-xs text-indigo-600 font-bold hover:underline">Ver Boleta &rarr;</span>
               </div>
             </div>
