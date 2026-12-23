@@ -422,7 +422,7 @@
 
     // ---------- UTILIDADES ----------
     function esc(s) {
-      return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[ch]));
+      return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
     function money(n) { return (Number(n) || 0).toFixed(2); }
 
@@ -459,7 +459,6 @@
         setTimeout(() => { initAdminLMap(); loadAdminData(); }, 150);
       } else if (tab === 'driver') {
         if (driverLMap) setTimeout(() => { driverLMap.invalidateSize(); }, 150);
-        // Asegura que el GPS siga activo al volver a la vista chofer
         if (currentRouteCode && !gpsActive) startGps();
       }
     }
@@ -1327,7 +1326,6 @@
         });
       }
       requestWakeLock();
-      // Latido cada 15s para garantizar que el GPS siga enviando ubicación en Firestore y se reintente si falló
       if (!gpsHeartbeatTimer) {
         gpsHeartbeatTimer = setInterval(() => {
           if (!currentRouteCode) return;
@@ -1381,7 +1379,6 @@
       setGpsLabel(err && err.code === 1 ? 'GPS: sin permiso' : 'GPS: buscando…');
     }
 
-    // Botón "GPS: activo": centra el mapa en tu posición y activa seguimiento (arrastrar el mapa lo libera sin apagar el GPS)
     function centerOnMyGps() {
       if (!gpsActive) startGps();
       gpsFollow = true;
@@ -1399,7 +1396,6 @@
       }
     }
 
-    // Envía la posición del camión (máx. cada 5 s, o cada 20 s aunque esté quieto para mantener "online")
     function sendTruckPosition(lat, lon, accuracy, heading, speed) {
       if (!currentRouteCode) return;
       const now = Date.now();
