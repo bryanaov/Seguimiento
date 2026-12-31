@@ -5,21 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>COURIER TP - Plataforma de Logística</title>
 
-  <!-- TAILWIND CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <!-- LEAFLET MAPS CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-  <!-- LEAFLET ROUTING MACHINE (mantenido por compatibilidad) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
   <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
 
-  <!-- Firebase JS SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
@@ -31,12 +26,6 @@
     .status-PARCIAL { background-color: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; }
     .status-REPASO { background-color: #E0E7FF; color: #3730A3; border: 1px solid #C7D2FE; }
 
-    .sec-number-tag {
-      background: transparent !important; border: none !important; box-shadow: none !important;
-      font-size: 10px !important; font-weight: 900 !important; color: #0f172a !important;
-      text-shadow: 1.5px 1.5px 0px #ffffff, -1.5px -1.5px 0px #ffffff, 1.5px -1.5px 0px #ffffff, -1.5px 1.5px 0px #ffffff !important;
-      white-space: nowrap !important;
-    }
     .leaflet-routing-container { display: none !important; }
     .sec-label { background: transparent !important; border: none !important; box-shadow: none !important; white-space: nowrap !important; pointer-events: none;
       font-weight: 900; color: #0f172a;
@@ -64,10 +53,9 @@
       #floatingSidePanel[data-level="0"] #sidePanelContent { display: none; }
       #floatingSidePanel[data-level="1"] { height: 66vh !important; height: 66dvh !important; }
       #sidePanelActions { padding-top: 0.4rem !important; }
-      #sidePanelActions button { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
+      #sidePanelActions button { padding-top: 0.45rem !important; padding-bottom: 0.45rem !important; }
       #sidePanelActions button > span.block { display: inline !important; font-size: 1rem !important; margin-right: 4px; }
       #sidePanelActions .grid button { font-size: 10.5px !important; }
-      #sidePanelActions > button { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
       #floatingSidePanel[data-boleta="0"][data-level="1"] { height: auto !important; }
       #floatingSidePanel[data-level="2"] { height: 92vh !important; height: 92dvh !important; }
       #sheetHandle { display: flex; }
@@ -84,7 +72,6 @@
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 antialiased font-sans select-none">
 
-  <!-- ENCABEZADO -->
   <header class="bg-slate-900 text-white p-2.5 sm:p-4 shadow-lg sticky top-0 z-50 border-b border-slate-800">
     <div class="max-w-7xl mx-auto flex justify-between items-center">
       <div class="flex items-center gap-3">
@@ -157,11 +144,11 @@
             <p class="text-[10px] font-bold text-emerald-600 uppercase"><i class="fa-solid fa-circle-check mr-1"></i> Entregados</p>
             <p class="text-lg font-black text-emerald-700" id="cntEntregados">0</p>
           </div>
-          <div onclick="showRejections('driver')" title="Ver detalle" class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm cursor-pointer active:scale-95 transition">
+          <div onclick="showRejections('driver')" class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm cursor-pointer active:scale-95 transition">
             <p class="text-[10px] font-bold text-rose-600 uppercase"><i class="fa-solid fa-circle-xmark mr-1"></i> Rechazados</p>
             <p class="text-lg font-black text-rose-700" id="cntRechazados">0</p>
           </div>
-          <div onclick="showRejections('driver')" title="Ver detalle" class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 shadow-sm cursor-pointer active:scale-95 transition">
+          <div onclick="showRejections('driver')" class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 shadow-sm cursor-pointer active:scale-95 transition">
             <p class="text-[10px] font-bold text-amber-700 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
             <p class="text-lg font-black text-amber-800" id="cntParciales">0</p>
           </div>
@@ -205,7 +192,6 @@
             </div>
           </div>
 
-          <!-- BUSCADOR DE CLIENTE -->
           <div class="relative shrink-0">
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:bg-white transition">
               <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
@@ -227,15 +213,15 @@
                   <i class="fa-solid fa-file-invoice-dollar text-indigo-600"></i> Detalle de Boleta
                 </h4>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="setSheetLevel(Math.min(2, sheetLevel + 1))" title="Ver más grande" class="md:hidden w-10 h-8 text-slate-600 rounded bg-white border border-slate-300"><i class="fa-solid fa-chevron-up"></i></button>
-                  <button onclick="setSheetLevel(Math.max(0, sheetLevel - 1))" title="Ver más chico" class="md:hidden w-10 h-8 text-slate-600 rounded bg-white border border-slate-300"><i class="fa-solid fa-chevron-down"></i></button>
+                  <button onclick="setSheetLevel(Math.min(2, sheetLevel + 1))" class="md:hidden w-10 h-8 text-slate-600 rounded bg-white border border-slate-300"><i class="fa-solid fa-chevron-up"></i></button>
+                  <button onclick="setSheetLevel(Math.max(0, sheetLevel - 1))" class="md:hidden w-10 h-8 text-slate-600 rounded bg-white border border-slate-300"><i class="fa-solid fa-chevron-down"></i></button>
                   <button onclick="closeSidePanel()" class="text-xs font-bold text-rose-600 hover:text-rose-800 px-2 py-1.5 rounded bg-rose-50 border border-rose-200 transition">
                     <i class="fa-solid fa-xmark"></i> Cerrar
                   </button>
                 </div>
               </div>
               <div id="sidePanelHead" class="px-3 pt-2 shrink-0"></div>
-              <div id="sidePanelContent" class="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-3 text-xs"></div>
+              <div id="sidePanelContent" class="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-2 text-xs"></div>
               <div id="sidePanelActions" class="px-3 py-2 border-t border-slate-200 shrink-0 bg-white space-y-1.5"></div>
             </aside>
           </div>
@@ -279,67 +265,31 @@
         <div id="routeKeysList" class="flex flex-wrap gap-2 text-xs font-bold pt-1"></div>
       </div>
 
-      <!-- TARJETAS DE CONTEO ADMIN -->
       <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
-        <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[10px] font-bold text-slate-400 uppercase"><i class="fa-solid fa-location-dot mr-1"></i> Total Clientes</p>
-          <p class="text-base font-black text-slate-700" id="adminCntTotal">0</p>
-        </div>
-        <div class="bg-slate-100 p-2.5 rounded-xl border border-slate-300 shadow-sm">
-          <p class="text-[10px] font-bold text-slate-600 uppercase"><i class="fa-solid fa-hourglass-half mr-1"></i> Pendientes</p>
-          <p class="text-base font-black text-slate-700" id="adminCntPend">0</p>
-        </div>
-        <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-sm">
-          <p class="text-[10px] font-bold text-emerald-600 uppercase"><i class="fa-solid fa-circle-check mr-1"></i> Entregados</p>
-          <p class="text-base font-black text-emerald-700" id="adminCntEnt">0</p>
-        </div>
-        <div onclick="showRejections('admin')" title="Ver detalle" class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm cursor-pointer active:scale-95 transition">
-          <p class="text-[10px] font-bold text-rose-600 uppercase"><i class="fa-solid fa-circle-xmark mr-1"></i> Rechazados</p>
-          <p class="text-base font-black text-rose-700" id="adminCntRech">0</p>
-        </div>
-        <div onclick="showRejections('admin')" title="Ver detalle" class="bg-amber-50 p-2.5 rounded-xl border border-amber-300 shadow-sm cursor-pointer active:scale-95 transition">
-          <p class="text-[10px] font-bold text-amber-700 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
-          <p class="text-base font-black text-amber-800" id="adminCntParc">0</p>
-        </div>
-        <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 shadow-sm">
-          <p class="text-[10px] font-bold text-indigo-600 uppercase"><i class="fa-solid fa-rotate-right mr-1"></i> Repasos</p>
-          <p class="text-base font-black text-indigo-700" id="adminCntRep">0</p>
-        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm"><p class="text-[10px] font-bold text-slate-400 uppercase">Total Clientes</p><p class="text-base font-black text-slate-700" id="adminCntTotal">0</p></div>
+        <div class="bg-slate-100 p-2.5 rounded-xl border border-slate-300 shadow-sm"><p class="text-[10px] font-bold text-slate-600 uppercase">Pendientes</p><p class="text-base font-black text-slate-700" id="adminCntPend">0</p></div>
+        <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-sm"><p class="text-[10px] font-bold text-emerald-600 uppercase">Entregados</p><p class="text-base font-black text-emerald-700" id="adminCntEnt">0</p></div>
+        <div onclick="showRejections('admin')" class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-sm cursor-pointer"><p class="text-[10px] font-bold text-rose-600 uppercase">Rechazados</p><p class="text-base font-black text-rose-700" id="adminCntRech">0</p></div>
+        <div onclick="showRejections('admin')" class="bg-amber-50 p-2.5 rounded-xl border border-amber-300 shadow-sm cursor-pointer"><p class="text-[10px] font-bold text-amber-700 uppercase">Parciales</p><p class="text-base font-black text-amber-800" id="adminCntParc">0</p></div>
+        <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 shadow-sm"><p class="text-[10px] font-bold text-indigo-600 uppercase">Repasos</p><p class="text-base font-black text-indigo-700" id="adminCntRep">0</p></div>
       </div>
 
-      <!-- FINANZAS ADMIN -->
       <div id="adminFinancialSummary" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[10px] font-bold text-slate-400 uppercase">Total Programado</p>
-          <p class="text-lg font-black text-slate-800" id="adminTotalProg">S/ 0.00</p>
-        </div>
-        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 shadow-sm">
-          <p class="text-[10px] font-bold text-emerald-600 uppercase">Dinero Entregado</p>
-          <p class="text-lg font-black text-emerald-700" id="adminTotalEntregado">S/ 0.00</p>
-        </div>
-        <div class="bg-rose-50 p-3 rounded-xl border border-rose-200 shadow-sm">
-          <p class="text-[10px] font-bold text-rose-600 uppercase">Rechazos / Descuentos</p>
-          <p class="text-lg font-black text-rose-700" id="adminTotalRechazado">S/ 0.00</p>
-        </div>
-        <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 shadow-sm">
-          <p class="text-[10px] font-bold text-indigo-600 uppercase"><i class="fa-solid fa-wallet mr-1"></i> Dinero a Caja</p>
-          <p class="text-lg font-black text-indigo-700" id="adminDineroCaja">S/ 0.00</p>
-        </div>
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><p class="text-[10px] font-bold text-slate-400 uppercase">Total Programado</p><p class="text-lg font-black text-slate-800" id="adminTotalProg">S/ 0.00</p></div>
+        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 shadow-sm"><p class="text-[10px] font-bold text-emerald-600 uppercase">Dinero Entregado</p><p class="text-lg font-black text-emerald-700" id="adminTotalEntregado">S/ 0.00</p></div>
+        <div class="bg-rose-50 p-3 rounded-xl border border-rose-200 shadow-sm"><p class="text-[10px] font-bold text-rose-600 uppercase">Rechazos / Descuentos</p><p class="text-lg font-black text-rose-700" id="adminTotalRechazado">S/ 0.00</p></div>
+        <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 shadow-sm"><p class="text-[10px] font-bold text-indigo-600 uppercase">Dinero a Caja</p><p class="text-lg font-black text-indigo-700" id="adminDineroCaja">S/ 0.00</p></div>
       </div>
 
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex justify-between items-center flex-wrap gap-2">
           <div>
             <h3 class="font-bold text-slate-900 text-base">Mapa General de Rutas</h3>
-            <p class="text-[11px] text-slate-500">Gris: pendiente · Verde: entregado · Ámbar: parcial · Rojo: rechazado/cerrado · Clic en entregados/rechazados para zoom.</p>
+            <p class="text-[11px] text-slate-500">Gris: pendiente · Verde: entregado · Ámbar: parcial · Rojo: rechazado/cerrado</p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="resetAdminMapView()" class="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs rounded-xl hover:bg-slate-200 transition">
-              <i class="fa-solid fa-compress-arrows-alt"></i> Centrar Rutas
-            </button>
-            <button onclick="clearCurrentDayData()" class="px-3 py-1.5 bg-rose-600 text-white font-bold text-xs rounded-xl hover:bg-rose-700 transition">
-              <i class="fa-solid fa-trash-can"></i> Borrar Datos
-            </button>
+            <button onclick="resetAdminMapView()" class="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs rounded-xl hover:bg-slate-200 transition"><i class="fa-solid fa-compress-arrows-alt"></i> Centrar Rutas</button>
+            <button onclick="clearCurrentDayData()" class="px-3 py-1.5 bg-rose-600 text-white font-bold text-xs rounded-xl hover:bg-rose-700 transition"><i class="fa-solid fa-trash-can"></i> Borrar Datos</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold" id="truckList"><span class="text-slate-400 font-normal">Camiones: esperando ubicación…</span></div>
@@ -349,7 +299,6 @@
 
   </main>
 
-  <!-- DETALLE DE RECHAZOS -->
   <div id="rejectModal" class="hidden fixed inset-0 bg-slate-900/60 flex items-end sm:items-center justify-center" style="z-index:100000" onclick="if(event.target===this) closeRejections()">
     <div class="bg-white w-full sm:max-w-2xl max-h-[90dvh] sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col overflow-hidden">
       <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50">
@@ -367,7 +316,7 @@
   <script>
     const ADMIN_PASSWORD = "bra151106";
     const GOOGLE_TILES = 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}';
-    const TRUCK_TRACE_TTL_SEC = 300; // 5 minutos sin señal = no mostrar trazo congelado
+    const TRUCK_TRACE_TTL_SEC = 300;
 
     const firebaseConfig = {
       apiKey: "AIzaSyACnclacLssdaufRdZxoiBkmfCFfGdoZiE",
@@ -385,7 +334,7 @@
     let currentClientsData = []; let filteredClientsData = [];
     let currentRouteCode = null; let currentDocId = null;
     let currentDeviceTag = ''; let currentTruckId = null;
-    let selectedRouteIndexes = []; let isInitialFitBoundsDone = false;
+    let isInitialFitBoundsDone = false;
     let adminAllRoutesMap = {}; let selectedAdminRouteKey = 'ALL';
     let adminMapFittedOnce = false;
     let selectedClientIndex = null; let lastPanelIdx = null;
@@ -394,8 +343,10 @@
     let gpsWatchId = null, gpsActive = false, gpsFollow = false, meMarker = null, meAccuracy = null;
     let lastGpsSent = 0, lastGpsPos = null, wakeLock = null;
     let gpsHeartbeatTimer = null;
-    let sheetLevel = 1, sheetPrevLevel = 1;
+    let sheetLevel = 1;
     let prunedStaleTrucksOnce = false;
+    let adminRouteLayer = null, adminTruckLayer = null, trucksUnsub = null, trucksTimer = null;
+    const truckMarkers = {}; let trucksData = {};
 
     function getTodayKey() {
       const d = new Date();
@@ -408,9 +359,7 @@
       let tag = '';
       try { tag = localStorage.getItem(key) || ''; } catch (e) {}
       if (!tag) {
-        const rand = (crypto && crypto.randomUUID)
-          ? crypto.randomUUID().slice(0, 4).toUpperCase()
-          : Math.random().toString(36).slice(2, 6).toUpperCase();
+        const rand = (crypto && crypto.randomUUID) ? crypto.randomUUID().slice(0, 4).toUpperCase() : Math.random().toString(36).slice(2, 6).toUpperCase();
         tag = 'D' + rand;
         try { localStorage.setItem(key, tag); } catch (e) {}
       }
@@ -421,7 +370,6 @@
       const ms = t && t.updatedAt && t.updatedAt.toMillis ? t.updatedAt.toMillis() : null;
       return ms ? Math.max(0, (Date.now() - ms) / 1000) : null;
     }
-
     function isTruckUpdatedToday(t) {
       const ms = t && t.updatedAt && t.updatedAt.toMillis ? t.updatedAt.toMillis() : null;
       if (!ms) return false;
@@ -430,7 +378,6 @@
       const truckDay = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       return truckDay === getTodayKey() && t.routeDate === getTodayKey();
     }
-
     function isTruckLive(t) {
       const age = truckAgeSec(t);
       return !!(t && isTruckUpdatedToday(t) && t.online !== false && age !== null && age < TRUCK_TRACE_TTL_SEC);
@@ -448,8 +395,6 @@
       if (und) parts.push(und + (und === 1 ? ' unidad' : ' unidades'));
       return parts.length ? parts.join(' + ') : '0';
     }
-
-    // Detecta cuántas unidades trae cada paquete desde el nombre (ej: 6BOT, 12BOT, 12P, 24UND)
     function getPackSize(articulo) {
       const s = String(articulo || '').toUpperCase();
       const m = s.match(/(\d+)\s*(BOT|UND|UN|LAT|PZA|PZ|PQT|PAQ|P|U|LATA|BOTELLAS?)\b/);
@@ -459,7 +404,6 @@
       }
       return 1;
     }
-
     function toRealUnits(qty, packSize) {
       const { paq, und } = splitQty(qty);
       return (paq * packSize) + und;
@@ -475,7 +419,6 @@
         setSheetLevel(sheetLevel);
       }
     }
-    let adminRouteLayer = null, adminTruckLayer = null, trucksUnsub = null, trucksTimer = null; const truckMarkers = {}; let trucksData = {};
 
     function esc(s) {
       return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -509,9 +452,8 @@
     function switchTab(tab) {
       document.getElementById('viewDriver').classList.toggle('hidden', tab !== 'driver');
       document.getElementById('viewAdmin').classList.toggle('hidden', tab !== 'admin');
-      if (tab === 'admin') {
-        setTimeout(() => { initAdminLMap(); loadAdminData(); }, 150);
-      } else if (tab === 'driver') {
+      if (tab === 'admin') setTimeout(() => { initAdminLMap(); loadAdminData(); }, 150);
+      else if (tab === 'driver') {
         if (driverLMap) setTimeout(() => { driverLMap.invalidateSize(); }, 150);
         if (currentRouteCode && !gpsActive) startGps();
       }
@@ -539,9 +481,7 @@
     function makeGetIndex(headers) {
       return (names) => {
         let i = headers.findIndex(h => names.includes(h));
-        if (i === -1) {
-          i = headers.findIndex(h => names.some(n => n.length > 2 ? h.includes(n) : h.split(/[^A-Z0-9]+/).includes(n)));
-        }
+        if (i === -1) i = headers.findIndex(h => names.some(n => n.length > 2 ? h.includes(n) : h.split(/[^A-Z0-9]+/).includes(n)));
         return i;
       };
     }
@@ -551,7 +491,7 @@
 
     function parseCSV(text) {
       const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
-      if (lines.length === 0) return [];
+      if (!lines.length) return [];
       const delimiter = detectDelimiter(lines[0]);
       const headers = splitRow(lines[0], delimiter).map(normHeader);
       const getIndex = makeGetIndex(headers);
@@ -598,7 +538,7 @@
     function parseItemsCSV(text) {
       const empty = { map: {}, transports: new Set(), info: { desc: '', cod: '', descMissing: true } };
       const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
-      if (lines.length === 0) return empty;
+      if (!lines.length) return empty;
       const delimiter = detectDelimiter(lines[0]);
       const rawHeaders = splitRow(lines[0], delimiter);
       const headers = rawHeaders.map(normHeader);
@@ -610,37 +550,12 @@
       const idxCant = getIndex(['CANT BOLETA', 'CANTIDAD', 'BULTOS']);
       const idxSub = getIndex(['SUMA DE SUBTOTAL FINAL', 'SUBTOTAL FINAL', 'SUBTOTAL']);
 
-      const sample = lines.slice(1, 301).map(l => splitRow(l, delimiter));
-      const textScore = (k) => {
-        let n = 0, t = 0;
-        sample.forEach(r => { const v = (r[k] || '').trim(); if (!v) return; n++; if (/[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}/.test(v)) t++; });
-        return n ? t / n : 0;
-      };
-      const avgLen = (k) => {
-        let n = 0, len = 0;
-        sample.forEach(r => { const v = (r[k] || '').trim(); if (v) { n++; len += v.length; } });
-        return n ? len / n : 0;
-      };
-
       let idxDesc = headers.findIndex(h => h.includes('DESCRIP'));
-      if (idxDesc === -1) idxDesc = headers.findIndex((h, k) => (h.includes('PRODUCTO') || h.includes('NOMBRE') || h.includes('DETALLE') || h.includes('ARTICULO') || h.includes('ITEM')) && !h.includes('CLIENTE') && !h.includes('COD') && textScore(k) >= 0.6);
-      if (idxDesc === -1) {
-        const skip = ['CLIENTE', 'VENDEDOR', 'RAZON', 'DOMICILIO', 'DIRECCION', 'TELEFONO', 'TIPO', 'COMPROBANTE', 'FECHA', 'TRANSPORTE', 'RUTA', 'OBS'];
-        let best = -1, bestLen = 0;
-        headers.forEach((h, k) => {
-          if (k === idxCli || k === idxComp || skip.some(w => h.includes(w))) return;
-          if (textScore(k) < 0.8) return;
-          const len = avgLen(k);
-          if (len > bestLen) { bestLen = len; best = k; }
-        });
-        idxDesc = best;
-      }
-      let idxCodArt = headers.findIndex((h, k) => k !== idxDesc && !h.includes('DESCRIP') && !h.includes('CLIENTE') && (h.includes('ARTICULO') || h.includes('PRODUCTO') || h.includes('SKU') || h.includes('CODIGO') || h === 'COD' || h.startsWith('COD ')));
+      let idxCodArt = headers.findIndex((h, k) => k !== idxDesc && !h.includes('DESCRIP') && !h.includes('CLIENTE') && (h.includes('ARTICULO') || h.includes('PRODUCTO') || h.includes('SKU') || h.includes('CODIGO') || h === 'COD'));
       let descMissing = false;
       if (idxDesc === -1) { idxDesc = idxCodArt; idxCodArt = -1; descMissing = true; }
 
-      const itemsMap = {};
-      const transports = new Set();
+      const itemsMap = {}; const transports = new Set();
       for (let i = 1; i < lines.length; i++) {
         const cols = splitRow(lines[i], delimiter); if (cols.length < 2) continue;
         const tptKey = idxTpt !== -1 ? normCode(cell(cols, idxTpt)) : '';
@@ -665,16 +580,7 @@
         if (!itemsMap[clienteKey]) itemsMap[clienteKey] = [];
         itemsMap[clienteKey].push(itemObj);
       }
-      return {
-        map: itemsMap,
-        transports,
-        info: {
-          desc: idxDesc !== -1 ? rawHeaders[idxDesc] : '',
-          headers: rawHeaders,
-          cod: idxCodArt !== -1 ? rawHeaders[idxCodArt] : '',
-          descMissing
-        }
-      };
+      return { map: itemsMap, transports, info: { desc: idxDesc !== -1 ? rawHeaders[idxDesc] : '', cod: idxCodArt !== -1 ? rawHeaders[idxCodArt] : '', descMissing } };
     }
 
     async function processAndUploadCSV() {
@@ -686,13 +592,8 @@
         const text = await readFileSmart(fileInput.files[0]);
         const parsedClients = parseCSV(text);
         const routesMap = {};
-        parsedClients.forEach(c => {
-          if (!routesMap[c.tpt]) routesMap[c.tpt] = [];
-          routesMap[c.tpt].push(c);
-        });
-        for (const code of Object.keys(routesMap)) {
-          await db.collection('routes').doc(code).set({ code, clients: routesMap[code] }, { merge: true });
-        }
+        parsedClients.forEach(c => { if (!routesMap[c.tpt]) routesMap[c.tpt] = []; routesMap[c.tpt].push(c); });
+        for (const code of Object.keys(routesMap)) await db.collection('routes').doc(code).set({ code, clients: routesMap[code] }, { merge: true });
         status.className = "text-xs font-bold text-emerald-600";
         status.innerText = `Rutas cargadas (${parsedClients.length} clientes).`;
         loadAdminData();
@@ -733,12 +634,8 @@
           staleLeft += clients.filter(isStaleItems).length;
           if (modified) await db.collection('routes').doc(doc.id).update({ clients });
         }
-        const detalle = info.descMissing
-          ? ` Atención: no encontré la columna con el nombre del producto.`
-          : ` Producto: "${info.desc}"${info.cod ? ` · Código: "${info.cod}"` : ''}.`;
-        const warnTpt = missingRoutes.length ? ` Rutas sin comprobantes en el CSV: ${missingRoutes.join(', ')}.` : '';
         status.className = "text-xs font-bold text-emerald-600";
-        status.innerText = `Comprobantes vinculados a ${updatedCount} clientes.${detalle}${warnTpt}${staleLeft ? ' Atención: ' + staleLeft + ' clientes con códigos antiguos.' : ''}`;
+        status.innerText = `Comprobantes vinculados a ${updatedCount} clientes.${staleLeft ? ' Atención: ' + staleLeft + ' con códigos antiguos.' : ''}`;
         loadAdminData();
       } catch (err) {
         status.className = "text-xs font-bold text-rose-600";
@@ -764,12 +661,8 @@
 
     function requireLocationPermission() {
       return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error('Este equipo no soporta GPS.'));
-        navigator.geolocation.getCurrentPosition(
-          pos => resolve(pos),
-          err => reject(err),
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-        );
+        if (!navigator.geolocation) return reject(new Error('Sin GPS'));
+        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
       });
     }
 
@@ -778,11 +671,8 @@
       if (!inputCode) return alert("Ingresa tu código de ruta.");
 
       let firstPos;
-      try {
-        firstPos = await requireLocationPermission();
-      } catch (e) {
-        return alert("Debes activar y permitir el GPS para ingresar a la ruta.");
-      }
+      try { firstPos = await requireLocationPermission(); }
+      catch (e) { return alert("Debes activar y permitir el GPS para ingresar a la ruta."); }
 
       let docSnap;
       try { docSnap = await db.collection('routes').doc(inputCode).get(); }
@@ -796,7 +686,6 @@
       currentTruckId = `${currentRouteCode}_${currentDeviceTag}`;
 
       isInitialFitBoundsDone = false;
-      selectedRouteIndexes = [];
       selectedClientIndex = null; lastPanelIdx = null;
 
       document.getElementById('driverLoginCard').classList.add('hidden');
@@ -821,62 +710,17 @@
       const box = document.getElementById('searchClientResults');
       if (!box) return;
       if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-
-      const matches = currentClientsData
-        .filter(c =>
-          normCode(c.codCliente).includes(q) ||
-          normCode(c.name).includes(q) ||
-          String(c.sec || '').includes(q)
-        )
-        .slice(0, 8);
-
-      if (!matches.length) {
-        box.innerHTML = '<div class="px-3 py-2 text-xs text-slate-500">Sin coincidencias</div>';
-        box.classList.remove('hidden');
-        return;
-      }
-
-      box.innerHTML = matches.map(c => `
-        <button type="button" onclick="jumpToClient(${c._idx})" class="w-full text-left px-3 py-2 hover:bg-indigo-50 border-b border-slate-100 last:border-0 text-xs flex justify-between items-center gap-2">
-          <div class="truncate">
-            <span class="font-black text-slate-900">#${esc(c.sec)} · ${esc(c.codCliente)}</span>
-            <span class="text-slate-600 ml-1">${esc(c.name)}</span>
-          </div>
-          <span class="status-badge status-${c.estado} shrink-0">${c.estado}</span>
-        </button>
-      `).join('');
+      const matches = currentClientsData.filter(c => normCode(c.codCliente).includes(q) || normCode(c.name).includes(q) || String(c.sec || '').includes(q)).slice(0, 8);
+      if (!matches.length) { box.innerHTML = '<div class="px-3 py-2 text-xs text-slate-500">Sin coincidencias</div>'; box.classList.remove('hidden'); return; }
+      box.innerHTML = matches.map(c => `<button type="button" onclick="jumpToClient(${c._idx})" class="w-full text-left px-3 py-2 hover:bg-indigo-50 border-b border-slate-100 last:border-0 text-xs flex justify-between items-center gap-2"><div class="truncate"><span class="font-black text-slate-900">#${esc(c.sec)} · ${esc(c.codCliente)}</span><span class="text-slate-600 ml-1">${esc(c.name)}</span></div><span class="status-badge status-${c.estado} shrink-0">${c.estado}</span></button>`).join('');
       box.classList.remove('hidden');
     }
-
-    function clearClientSearch() {
-      const inp = document.getElementById('inputSearchClient');
-      const box = document.getElementById('searchClientResults');
-      if (inp) inp.value = '';
-      if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
-    }
-
-    function jumpToClient(idx) {
-      const box = document.getElementById('searchClientResults');
-      if (box) box.classList.add('hidden');
-      selectClientForSidePanel(idx, true, true);
-    }
+    function clearClientSearch() { const inp = document.getElementById('inputSearchClient'); const box = document.getElementById('searchClientResults'); if (inp) inp.value = ''; if (box) { box.classList.add('hidden'); box.innerHTML = ''; } }
+    function jumpToClient(idx) { const box = document.getElementById('searchClientResults'); if (box) box.classList.add('hidden'); selectClientForSidePanel(idx, true, true); }
 
     function initDriverLMap() {
       if (!driverLMap) {
-        driverLMap = L.map('driverLeafletMapContainer', {
-          zoomControl: false,
-          renderer: L.canvas({ tolerance: 10 }),
-          maxZoom: 22,
-          zoomSnap: 0.5,
-          zoomDelta: 1,
-          wheelPxPerZoomLevel: 80,
-          dragging: true,
-          touchZoom: true,
-          scrollWheelZoom: true,
-          doubleClickZoom: true,
-          boxZoom: true,
-          keyboard: true
-        }).setView([-16.3988, -71.5350], 14);
+        driverLMap = L.map('driverLeafletMapContainer', { zoomControl: false, renderer: L.canvas({ tolerance: 10 }), maxZoom: 22, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 80 }).setView([-16.3988, -71.5350], 14);
         L.control.zoom({ position: 'topright' }).addTo(driverLMap);
         L.tileLayer(GOOGLE_TILES, { maxZoom: 22, maxNativeZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], updateWhenZooming: false, keepBuffer: 3 }).addTo(driverLMap);
         driverLayerGroup = L.layerGroup().addTo(driverLMap);
@@ -884,9 +728,7 @@
         driverLMap.on('moveend zoomend', scheduleLabels);
         driverLMap.on('zoomend', refreshPointSizes);
         driverLMap.on('dragstart', () => { if (gpsFollow) { gpsFollow = false; if (gpsActive) setGpsLabel('GPS: activo'); } });
-        if (window.ResizeObserver) {
-          new ResizeObserver(() => { if (driverLMap) driverLMap.invalidateSize(); }).observe(document.getElementById('driverLeafletMapContainer'));
-        }
+        if (window.ResizeObserver) new ResizeObserver(() => { if (driverLMap) driverLMap.invalidateSize(); }).observe(document.getElementById('driverLeafletMapContainer'));
       }
       setTimeout(() => { if (driverLMap) driverLMap.invalidateSize(); }, 200);
     }
@@ -901,14 +743,8 @@
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mapExpanded) toggleMapExpand(false); });
 
-    function centerDriverMapOnPoints() {
-      const bounds = filteredClientsData.filter(c => c.lat && c.lon).map(c => [c.lat, c.lon]);
-      if (bounds.length > 0 && driverLMap) driverLMap.fitBounds(bounds, { padding: [25, 25], maxZoom: 19 });
-    }
-    function zoomToPendingPoints() {
-      const bounds = currentClientsData.filter(c => c.lat && c.lon && c.estado === 'PENDIENTE').map(c => [c.lat, c.lon]);
-      if (bounds.length > 0 && driverLMap) driverLMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 19 });
-    }
+    function centerDriverMapOnPoints() { const bounds = filteredClientsData.filter(c => c.lat && c.lon).map(c => [c.lat, c.lon]); if (bounds.length && driverLMap) driverLMap.fitBounds(bounds, { padding: [25, 25], maxZoom: 19 }); }
+    function zoomToPendingPoints() { const bounds = currentClientsData.filter(c => c.lat && c.lon && c.estado === 'PENDIENTE').map(c => [c.lat, c.lon]); if (bounds.length && driverLMap) driverLMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 19 }); }
 
     function applyDriverFilters() {
       const hideVisited = document.getElementById('chkHideVisited').checked;
@@ -928,6 +764,7 @@
       });
       return { prog, ent, rech };
     }
+
     function updateStatusCounters() {
       let pend = 0, ent = 0, rech = 0, parc = 0, rep = 0;
       currentClientsData.forEach(c => {
@@ -950,108 +787,68 @@
 
     function renderDriverLMapPoints() {
       if (!driverLMap || !driverLayerGroup) return;
-      const bounds = [];
-      const visible = new Set();
-
+      const bounds = []; const visible = new Set();
       filteredClientsData.forEach(c => {
         if (!c.lat || !c.lon) return;
         visible.add(c._idx);
         const isFocus = c._idx === selectedClientIndex;
-
-        let fillColor = getColorPorVendedor(c.vendedor);
-        let opacity = 1.0;
+        let fillColor = getColorPorVendedor(c.vendedor); let opacity = 1.0;
         if (c.estado === 'ENTREGADO') { fillColor = '#10B981'; opacity = 0.5; }
         else if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') { fillColor = '#EF4444'; opacity = 0.6; }
         else if (c.estado === 'PARCIAL') { fillColor = '#F59E0B'; opacity = 0.78; }
         else if (c.estado === 'REPASO') { fillColor = '#6366F1'; opacity = 0.8; }
 
-        const style = {
-          radius: pointRadius(isFocus, false),
-          fillColor: fillColor,
-          color: isFocus ? '#0f172a' : '#ffffff',
-          weight: isFocus ? 2.5 : (driverLMap.getZoom() < 16 ? 1 : 1.5),
-          fillOpacity: opacity
-        };
+        const style = { radius: pointRadius(isFocus), fillColor, color: isFocus ? '#0f172a' : '#ffffff', weight: isFocus ? 2.5 : (driverLMap.getZoom() < 16 ? 1 : 1.5), fillOpacity: opacity };
         let circle = pointCircles.get(c._idx);
         if (!circle) {
           circle = L.circleMarker([c.lat, c.lon], style);
           const idx = c._idx;
-          circle.on('click', () => { selectClientForSidePanel(idx, true); });
+          circle.on('click', () => selectClientForSidePanel(idx, true));
           driverLayerGroup.addLayer(circle);
           pointCircles.set(idx, circle);
         } else {
-          circle.setLatLng([c.lat, c.lon]);
-          circle.setStyle(style);
-          circle.setRadius(style.radius);
+          circle.setLatLng([c.lat, c.lon]); circle.setStyle(style); circle.setRadius(style.radius);
         }
         bounds.push([c.lat, c.lon]);
       });
-
-      pointCircles.forEach((circle, idx) => {
-        if (!visible.has(idx)) { driverLayerGroup.removeLayer(circle); pointCircles.delete(idx); }
-      });
-
-      if (bounds.length > 0 && !isInitialFitBoundsDone) {
-        driverLMap.fitBounds(bounds, { padding: [20, 20] });
-        isInitialFitBoundsDone = true;
-      }
+      pointCircles.forEach((circle, idx) => { if (!visible.has(idx)) { driverLayerGroup.removeLayer(circle); pointCircles.delete(idx); } });
+      if (bounds.length && !isInitialFitBoundsDone) { driverLMap.fitBounds(bounds, { padding: [20, 20] }); isInitialFitBoundsDone = true; }
       scheduleLabels();
     }
 
-    function pointRadius(isFocus, inRoute) {
+    function pointRadius(isFocus) {
       const z = driverLMap ? driverLMap.getZoom() : 15;
       let r = z >= 19 ? 7 : (z >= 18 ? 6 : (z >= 17 ? 5 : (z >= 16 ? 4.2 : (z >= 15 ? 3.5 : 3))));
       if (isMobile()) r *= 0.85;
       if (isFocus) r += 3;
       return r;
     }
-    function refreshPointSizes() {
-      if (!driverLMap) return;
-      pointCircles.forEach((circle, idx) => {
-        circle.setRadius(pointRadius(idx === selectedClientIndex, false));
-      });
-    }
-
-    function labelRank(c) {
-      if (c._idx === selectedClientIndex) return 0;
-      return c.estado === 'PENDIENTE' ? 2 : 3;
-    }
-
+    function refreshPointSizes() { if (!driverLMap) return; pointCircles.forEach((circle, idx) => circle.setRadius(pointRadius(idx === selectedClientIndex))); }
+    function labelRank(c) { if (c._idx === selectedClientIndex) return 0; return c.estado === 'PENDIENTE' ? 2 : 3; }
     function scheduleLabels() { clearTimeout(labelTimer); labelTimer = setTimeout(updateLabels, 70); }
     function updateLabels() {
       if (!driverLMap || !labelLayer) return;
       labelLayer.clearLayers();
-      const z = driverLMap.getZoom();
-      if (z < 15) return;
+      const z = driverLMap.getZoom(); if (z < 15) return;
       const view = driverLMap.getBounds().pad(0.05);
       const size = (z >= 18 ? 13 : (z >= 17 ? 12 : (z >= 16 ? 11 : 10)));
       const cm = isMobile() ? 1.25 : 1;
       const cell = z >= 19 ? 0 : Math.round((z >= 18 ? 20 : (z >= 17 ? 30 : (z >= 16 ? 42 : 56))) * cm);
-      const showName = z >= 19;
-      const used = new Set();
-      filteredClientsData
-        .filter(c => c.lat && c.lon && view.contains([c.lat, c.lon]))
-        .sort((a, b) => labelRank(a) - labelRank(b))
-        .forEach(c => {
-          if (cell) {
-            const p = driverLMap.latLngToContainerPoint([c.lat, c.lon]);
-            const key = Math.floor(p.x / cell) + '_' + Math.floor(p.y / cell);
-            if (used.has(key)) return;
-            used.add(key);
-          }
-          const nm = showName ? ' <span style="font-size:' + (size - 2) + 'px;font-weight:700">' + esc(String(c.name || '').slice(0, 14)) + '</span>' : '';
-          labelLayer.addLayer(L.marker([c.lat, c.lon], {
-            icon: L.divIcon({ className: 'sec-label', html: '<span style="font-size:' + size + 'px">' + esc(c.sec) + '</span>' + nm, iconSize: null, iconAnchor: [-7, 8] }),
-            interactive: false, keyboard: false
-          }));
-        });
+      const showName = z >= 19; const used = new Set();
+      filteredClientsData.filter(c => c.lat && c.lon && view.contains([c.lat, c.lon])).sort((a, b) => labelRank(a) - labelRank(b)).forEach(c => {
+        if (cell) {
+          const p = driverLMap.latLngToContainerPoint([c.lat, c.lon]);
+          const key = Math.floor(p.x / cell) + '_' + Math.floor(p.y / cell);
+          if (used.has(key)) return; used.add(key);
+        }
+        const nm = showName ? ' <span style="font-size:' + (size - 2) + 'px;font-weight:700">' + esc(String(c.name || '').slice(0, 14)) + '</span>' : '';
+        labelLayer.addLayer(L.marker([c.lat, c.lon], { icon: L.divIcon({ className: 'sec-label', html: '<span style="font-size:' + size + 'px">' + esc(c.sec) + '</span>' + nm, iconSize: null, iconAnchor: [-7, 8] }), interactive: false, keyboard: false }));
+      });
     }
 
     function computeClientTotal(c) {
       if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') return 0;
-      return c.items && c.items.length > 0
-        ? c.items.reduce((sum, item) => sum + (item.subtotalActual || 0), 0)
-        : parseFloat(c.subtotal || 0);
+      return c.items && c.items.length > 0 ? c.items.reduce((sum, item) => sum + (item.subtotalActual || 0), 0) : parseFloat(c.subtotal || 0);
     }
 
     function selectClientForSidePanel(idx, focus, scrollToMap, noPan) {
@@ -1073,7 +870,6 @@
           const totalUnits = toRealUnits(item.cantidad, packSize);
           const rejUnits = Math.min(totalUnits, toRealUnits(item.cantRechazada || 0, packSize));
           const delUnits = Math.max(0, totalUnits - rejUnits);
-
           const montoDesc = Math.max(0, (item.subtotalOriginal || 0) - (item.subtotalActual || 0));
           const montoEnt = item.subtotalActual || 0;
 
@@ -1082,28 +878,24 @@
             const r = splitQty(item.cantRechazada || 0), mx = splitQty(item.cantidad);
             extraControls = `
               <div class="mt-2 bg-amber-50 p-2 rounded-lg border border-amber-300">
-                <p class="text-[13px] font-bold text-amber-800 mb-1.5">Cantidad a rechazar:</p>
+                <p class="text-[12px] font-bold text-amber-800 mb-1">Cantidad a rechazar:</p>
                 <div class="flex items-end gap-2">
                   <label class="flex-1 text-[11px] font-bold text-slate-600">Paquetes
-                    <input id="rq-p-${i}" type="number" inputmode="numeric" min="0" max="${mx.paq}" value="${r.paq}"
-                      onchange="updateItemPartialQty(${c._idx}, ${i})"
-                      class="w-full mt-0.5 px-2 py-2 text-base border border-amber-300 rounded-lg font-bold text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-amber-500"></label>
+                    <input id="rq-p-${i}" type="number" inputmode="numeric" min="0" max="${mx.paq}" value="${r.paq}" onchange="updateItemPartialQty(${c._idx}, ${i})" class="w-full mt-0.5 px-2 py-1.5 text-sm border border-amber-300 rounded-lg font-bold text-slate-800 text-center"></label>
                   <label class="flex-1 text-[11px] font-bold text-slate-600">Unidades
-                    <input id="rq-u-${i}" type="number" inputmode="numeric" min="0" max="999" value="${r.und}"
-                      onchange="updateItemPartialQty(${c._idx}, ${i})"
-                      class="w-full mt-0.5 px-2 py-2 text-base border border-amber-300 rounded-lg font-bold text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-amber-500"></label>
-                  <button onclick="rejectWholeItem(${c._idx}, ${i})" class="shrink-0 bg-rose-600 text-white font-bold text-[12px] px-3 py-2.5 rounded-lg">Todo</button>
+                    <input id="rq-u-${i}" type="number" inputmode="numeric" min="0" max="999" value="${r.und}" onchange="updateItemPartialQty(${c._idx}, ${i})" class="w-full mt-0.5 px-2 py-1.5 text-sm border border-amber-300 rounded-lg font-bold text-slate-800 text-center"></label>
+                  <button onclick="rejectWholeItem(${c._idx}, ${i})" class="shrink-0 bg-rose-600 text-white font-bold text-[12px] px-3 py-2 rounded-lg">Todo</button>
                 </div>
               </div>`;
           }
 
           const isBonif = item.subtotalOriginal === 0;
           const subtotalStyle = isBonif ? 'text-indigo-600' : (c.estado === 'RECHAZADO' || item.subtotalActual === 0 ? 'text-rose-600 line-through' : 'text-emerald-700');
-          const labelBadge = isBonif ? '<span class="bg-indigo-100 text-indigo-700 text-[11px] px-1.5 py-0.5 rounded font-bold ml-1">BONIF</span>' : '';
-          const packBadge = packSize > 1 ? `<span class="bg-slate-100 text-slate-600 text-[11px] px-1.5 py-0.5 rounded font-bold ml-1">x${packSize}</span>` : '';
+          const labelBadge = isBonif ? '<span class="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.5 rounded font-bold ml-1">BONIF</span>' : '';
+          const packBadge = packSize > 1 ? `<span class="bg-slate-100 text-slate-600 text-[10px] px-1.5 py-0.5 rounded font-bold ml-1">x${packSize}</span>` : '';
 
           const rechLine = rejUnits > 0
-            ? `<div class="mt-1.5 space-y-0.5 text-[13px] bg-slate-50 p-2 rounded-lg border border-slate-200">
+            ? `<div class="mt-1 space-y-0.5 text-[12px] bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200">
                  <div class="flex justify-between items-center text-rose-600 font-bold">
                    <span>Rechaza: ${rejUnits} ${rejUnits === 1 ? 'unidad' : 'unidades'}</span>
                    <span>- S/ ${money(montoDesc)}</span>
@@ -1116,17 +908,17 @@
             : '';
 
           return `
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
-            <div class="flex justify-between items-start gap-3">
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-start gap-2">
               <div class="flex-1 min-w-0">
-                <p class="font-extrabold text-slate-900 text-[16px] leading-snug break-words">${esc(item.articulo)} ${packBadge} ${labelBadge}</p>
-                <p class="text-[13px] text-slate-600 mt-0.5 flex flex-wrap items-baseline gap-x-2">
-                  ${item.codArticulo ? `<span class="text-[12px] text-slate-500 font-mono">Cód: ${esc(item.codArticulo)}</span>` : ''}
-                  <span>Pedida: <b class="text-slate-900">${fmtQtyExcel(item.cantidad)}</b> (${fmtQtyText(item.cantidad)}${packSize > 1 ? ` · ${totalUnits} und.` : ''})</span>
+                <p class="font-extrabold text-slate-900 text-[14px] leading-snug break-words">${esc(item.articulo)} ${packBadge} ${labelBadge}</p>
+                <p class="text-[12px] text-slate-600 mt-0.5">
+                  ${item.codArticulo ? `<span class="text-[11px] text-slate-500 font-mono mr-1">Cód: ${esc(item.codArticulo)}</span>` : ''}
+                  Pedida: <b class="text-slate-900">${fmtQtyExcel(item.cantidad)}</b> (${fmtQtyText(item.cantidad)}${packSize > 1 ? ` · ${totalUnits} und.` : ''})
                 </p>
                 ${rechLine}
               </div>
-              <p class="text-[16px] font-black whitespace-nowrap ${subtotalStyle}">S/ ${money(item.subtotalActual)}</p>
+              <p class="text-[14px] font-black whitespace-nowrap ${subtotalStyle}">S/ ${money(item.subtotalActual)}</p>
             </div>
             ${extraControls}
           </div>`;
@@ -1135,37 +927,16 @@
         itemsHtml = '<p class="text-slate-400 text-center py-4 bg-white rounded-xl border border-slate-200 border-dashed">Sin artículos vinculados.</p>';
       }
 
-      const reasons = ['Dañado', 'Sin stock', 'Vencido', 'Error de pedido', 'Entrega Incompleta', 'Otro'];
-      const curReason = (c.obs || '').trim();
-      const isCustomReason = curReason && !reasons.slice(0, -1).some(r => r.toLowerCase() === curReason.toLowerCase());
-      const partialSummaryHtml = c.estado === 'PARCIAL' ? `
-        <div class="mt-2 bg-slate-900 text-white p-2.5 rounded-xl space-y-1 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-300">Original boleta:</span>
-            <span class="font-bold">S/ ${money(fClient.prog)}</span>
-          </div>
-          <div class="flex justify-between text-emerald-300">
-            <span>A recibir (entrega):</span>
-            <span class="font-black text-sm">S/ ${money(fClient.ent)}</span>
-          </div>
-          <div class="flex justify-between text-rose-300 border-t border-slate-700 pt-1">
-            <span>Rechazado (diferencia):</span>
-            <span class="font-black text-sm">- S/ ${money(fClient.rech)}</span>
-          </div>
-          <div class="pt-1">
-            <label class="block text-[11px] font-bold text-amber-300 mb-1">Motivo del rechazo parcial</label>
-            <select id="partialReasonSelect" onchange="setPartialReason(${c._idx}, this.value)"
-              class="w-full bg-slate-800 text-white border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none">
-              ${reasons.map(m => {
-                const sel = (m === 'Otro' && isCustomReason) || curReason.toLowerCase() === m.toLowerCase() ? 'selected' : '';
-                return `<option value="${esc(m)}" ${sel}>${esc(m)}</option>`;
-              }).join('')}
-            </select>
-            <input id="partialReasonCustom" type="text" placeholder="Especificar motivo si elegiste Otro..."
-              value="${esc(isCustomReason ? curReason : '')}"
-              onchange="setPartialReason(${c._idx}, 'Otro', this.value)"
-              class="mt-1.5 w-full bg-slate-800 text-white border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs outline-none ${isCustomReason ? '' : 'hidden'}">
-          </div>
+      const partialBarHtml = c.estado === 'PARCIAL' ? `
+        <div class="mt-1.5 flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-800">
+          <span class="truncate">Orig ${money(fClient.prog)} · <b class="text-emerald-700">Ent ${money(fClient.ent)}</b> · <b class="text-rose-600">-${money(fClient.rech)}</b></span>
+          <select id="partialReasonSelect" onchange="setPartialReason(${c._idx}, this.value)" class="bg-white border border-amber-300 rounded px-1.5 py-0.5 text-[11px] font-bold text-slate-800 outline-none shrink-0">
+            ${['Entrega Incompleta', 'Dañado', 'Sin stock', 'Vencido', 'Error de pedido', 'Otro'].map(m => {
+              const cur = (c.obs || '').trim();
+              const sel = cur.toLowerCase() === m.toLowerCase() ? 'selected' : '';
+              return `<option value="${esc(m)}" ${sel}>${esc(m)}</option>`;
+            }).join('')}
+          </select>
         </div>` : '';
 
       document.getElementById('sidePanelHead').innerHTML = `
@@ -1173,106 +944,83 @@
           <span class="font-black text-slate-900 text-sm leading-tight">#${c.sec} · ${esc(c.name)}</span>
           <span class="status-badge status-${c.estado} shrink-0">${c.estado}</span>
         </div>
-        <div class="text-[15px] leading-snug text-slate-700 bg-indigo-50/60 p-2.5 rounded-lg border border-indigo-100 mt-1.5 space-y-0.5">
-          <p><b>Cód:</b> ${esc(c.codCliente)} | <b>Vend:</b> <span class="px-2.5 py-0.5 rounded text-[13px] font-bold" style="background:${getColorPorVendedor(c.vendedor)};color:white;">${esc(c.vendedor || 'S/V')}</span></p>
+        <div class="text-[13px] leading-snug text-slate-700 bg-indigo-50/60 p-2 rounded-lg border border-indigo-100 mt-1 space-y-0.5">
+          <p><b>Cód:</b> ${esc(c.codCliente)} | <b>Vend:</b> <span class="px-2 py-0.5 rounded text-[11px] font-bold" style="background:${getColorPorVendedor(c.vendedor)};color:white;">${esc(c.vendedor || 'S/V')}</span></p>
           <p><i class="fa-solid fa-location-dot text-rose-500"></i> ${esc(c.domicilio)}</p>
           <div class="flex justify-between items-center pt-1 mt-1 border-t border-indigo-100/70">
             <span class="font-bold text-slate-700">Total a Cobrar:</span>
-            <span class="text-emerald-700 font-black text-lg">S/ ${money(totalActual)}</span>
+            <span class="text-emerald-700 font-black text-base">S/ ${money(totalActual)}</span>
           </div>
-          ${c.obs ? `<p class="text-rose-600 font-bold bg-rose-50 px-2 py-1 rounded mt-1 text-[11px]"><i class="fa-solid fa-circle-exclamation"></i> ${esc(c.obs)}</p>` : ''}
+          ${c.obs ? `<p class="text-rose-600 font-bold bg-rose-50 px-2 py-0.5 rounded mt-1 text-[11px]"><i class="fa-solid fa-circle-exclamation"></i> ${esc(c.obs)}</p>` : ''}
         </div>
-        ${partialSummaryHtml}`;
+        ${partialBarHtml}`;
 
       const stale = isStaleItems(c);
-      const staleHtml = stale ? '<div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-lg p-2 font-bold text-[11px]"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Esta boleta quedó guardada solo con códigos (carga antigua). En Vista Admin vuelve a cargar los Comprobantes para ver los nombres.</div>' : '';
+      const staleHtml = stale ? '<div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-lg p-2 font-bold text-[11px]">Boleta guardada solo con códigos.</div>' : '';
       const content = document.getElementById('sidePanelContent');
       const prevTop = content.scrollTop;
       const nItems = c.items && c.items.length ? c.items.length : 0;
       const showProducts = showBoleta || c.estado === 'PARCIAL';
       panel.dataset.boleta = showProducts ? '1' : '0';
       const toggleBtn = c.estado === 'PARCIAL'
-        ? `<p class="font-bold text-amber-800 text-[13px] bg-amber-50 border border-amber-300 rounded-lg px-3 py-2"><i class="fa-solid fa-box-open mr-1"></i> Parcial: indica qué productos y cuántas unidades se rechazan (${nItems} productos)</p>`
-        : `<button onclick="toggleBoleta()" class="w-full flex items-center justify-between gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700 text-[14px]">
-             <span><i class="fa-solid ${showBoleta ? 'fa-eye-slash' : 'fa-eye'} mr-1.5"></i>${showBoleta ? 'Ocultar boleta de productos' : 'Ver boleta de productos'} (${nItems})</span>
-             <span class="w-11 h-6 rounded-full ${showBoleta ? 'bg-emerald-500' : 'bg-slate-400'} relative shrink-0"><span class="absolute top-0.5 ${showBoleta ? 'left-[22px]' : 'left-0.5'} w-5 h-5 rounded-full bg-white shadow"></span></span>
+        ? ''
+        : `<button onclick="toggleBoleta()" class="w-full flex items-center justify-between gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-700 text-[13px]">
+             <span><i class="fa-solid ${showBoleta ? 'fa-eye-slash' : 'fa-eye'} mr-1.5"></i>${showBoleta ? 'Ocultar boleta' : 'Ver boleta'} (${nItems})</span>
+             <span class="w-10 h-5 rounded-full ${showBoleta ? 'bg-emerald-500' : 'bg-slate-400'} relative shrink-0"><span class="absolute top-0.5 ${showBoleta ? 'left-[20px]' : 'left-0.5'} w-4 h-4 rounded-full bg-white shadow"></span></span>
            </button>`;
       content.innerHTML = `${staleHtml}${toggleBtn}${showProducts ? itemsHtml : ''}`;
       content.scrollTop = (lastPanelIdx === idx) ? prevTop : 0;
       lastPanelIdx = idx;
 
       const needsReport = c.estado === 'RECHAZADO' || c.estado === 'CERRADO' || c.estado === 'PARCIAL';
-      const partialOkBtn = c.estado === 'PARCIAL'
-        ? `<button id="btnConfirmPartial" onclick="confirmPartialOk(${c._idx})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl transition text-[12px] uppercase tracking-wide flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check text-base"></i> OK — Confirmar Parcial</button>`
-        : '';
-      const waBtn = needsReport
-        ? `<button onclick="sendWhatsAppReport(${c._idx})" class="w-full bg-[#128C7E] hover:bg-[#0f766b] text-white font-bold py-2.5 rounded-xl transition text-[12px] uppercase tracking-wide"><i class="fa-brands fa-whatsapp text-base mr-1.5"></i> Enviar reporte por WhatsApp</button>`
-        : '';
-      document.getElementById('sidePanelActions').innerHTML = `
-        <div class="grid grid-cols-4 gap-2">
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'ENTREGADO')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-check"></i></span>ENTREGADO</button>
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'RECHAZADO')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-xmark"></i></span>RECHAZAR</button>
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'PARCIAL')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-box-open"></i></span>PARCIAL</button>
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'REPASO')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-rotate-right"></i></span>REPASO</button>
-        </div>
-        <button onclick="updateClientCompleteStatus(${c._idx}, 'PENDIENTE')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl transition text-[11px] uppercase tracking-wide"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Marcar Pendiente (Restablecer)</button>${partialOkBtn}${waBtn}`;
+      const partialActionsHtml = c.estado === 'PARCIAL'
+        ? `<div class="grid grid-cols-2 gap-1.5">
+             <button id="btnConfirmPartial" onclick="confirmPartialOk(${c._idx})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2 rounded-lg text-[11px] flex items-center justify-center gap-1"><i class="fa-solid fa-check"></i> OK</button>
+             <button onclick="sendWhatsAppReport(${c._idx})" class="bg-[#128C7E] hover:bg-[#0f766b] text-white font-bold py-2 rounded-lg text-[11px] flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+           </div>`
+        : (needsReport ? `<button onclick="sendWhatsAppReport(${c._idx})" class="w-full bg-[#128C7E] hover:bg-[#0f766b] text-white font-bold py-2 rounded-lg text-[11px]"><i class="fa-brands fa-whatsapp mr-1"></i> Enviar reporte por WhatsApp</button>` : '');
 
-      if (scrollToMap && !mapExpanded) {
-        document.getElementById('mapCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      document.getElementById('sidePanelActions').innerHTML = `
+        <div class="grid grid-cols-4 gap-1.5">
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'ENTREGADO')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl transition text-[10px] leading-tight"><span class="block text-base"><i class="fa-solid fa-check"></i></span>ENTREGADO</button>
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'RECHAZADO')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl transition text-[10px] leading-tight"><span class="block text-base"><i class="fa-solid fa-xmark"></i></span>RECHAZAR</button>
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'PARCIAL')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 rounded-xl transition text-[10px] leading-tight"><span class="block text-base"><i class="fa-solid fa-box-open"></i></span>PARCIAL</button>
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'REPASO')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl transition text-[10px] leading-tight"><span class="block text-base"><i class="fa-solid fa-rotate-right"></i></span>REPASO</button>
+        </div>
+        <button onclick="updateClientCompleteStatus(${c._idx}, 'PENDIENTE')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-1.5 rounded-lg transition text-[10px] uppercase">Marcar Pendiente</button>${partialActionsHtml}`;
+
+      if (scrollToMap && !mapExpanded) document.getElementById('mapCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (focus) renderDriverLMapPoints();
       if (wasHidden || focus) {
         setTimeout(() => {
           if (!driverLMap) return;
           driverLMap.invalidateSize();
-          if (focus && !noPan && c.lat && c.lon) {
-            const z = scrollToMap ? Math.max(driverLMap.getZoom(), 17) : driverLMap.getZoom();
-            driverLMap.setView([c.lat, c.lon], z, { animate: !isMobile() });
-            if (isMobile()) keepSelectedAboveSheet();
-            if (isMobile()) setTimeout(keepSelectedAboveSheet, 700);
-          }
+          if (focus && !noPan && c.lat && c.lon) driverLMap.setView([c.lat, c.lon], scrollToMap ? Math.max(driverLMap.getZoom(), 17) : driverLMap.getZoom(), { animate: !isMobile() });
         }, 80);
       }
     }
 
-    async function setPartialReason(clientIdx, reason, customText) {
+    async function setPartialReason(clientIdx, reason) {
       const client = currentClientsData[clientIdx];
       if (!client) return;
-      const customInput = document.getElementById('partialReasonCustom');
-      if (reason === 'Otro') {
-        if (customInput) customInput.classList.remove('hidden');
-        client.obs = (customText || '').trim() || 'Otro';
-      } else {
-        if (customInput) { customInput.classList.add('hidden'); customInput.value = ''; }
-        client.obs = reason;
-      }
+      client.obs = reason === 'Otro' ? (prompt("Especifica el motivo:", client.obs || "") || "Otro") : reason;
       await saveClientsToFirebase();
       renderClientsList();
+      selectClientForSidePanel(clientIdx, false, false, true);
     }
 
     async function confirmPartialOk(clientIdx) {
       const client = currentClientsData[clientIdx];
       if (!client) return;
       const sel = document.getElementById('partialReasonSelect');
-      const custom = document.getElementById('partialReasonCustom');
-      if (sel) {
-        client.obs = sel.value === 'Otro'
-          ? ((custom && custom.value.trim()) || 'Otro')
-          : sel.value;
-      }
+      if (sel) client.obs = sel.value;
       client.estado = 'PARCIAL';
       await saveClientsToFirebase();
       updateStatusCounters();
       renderDriverLMapPoints();
       renderClientsList();
-
       const btn = document.getElementById('btnConfirmPartial');
-      if (btn) {
-        btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Guardado OK';
-        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-        btn.classList.add('bg-slate-800');
-        setTimeout(() => selectClientForSidePanel(clientIdx, false, false, true), 900);
-      }
+      if (btn) { btn.innerHTML = '<i class="fa-solid fa-check-double"></i> OK'; btn.classList.replace('bg-emerald-600', 'bg-slate-800'); }
     }
 
     async function updateItemPartialQty(clientIdx, itemIdx) {
@@ -1288,28 +1036,21 @@
       const client = currentClientsData[clientIdx];
       if (!client || !client.items[itemIdx]) return;
       const item = client.items[itemIdx];
-
       const packSize = getPackSize(item.articulo);
       const totalUnits = toRealUnits(item.cantidad, packSize);
 
       let rejectedQty = Math.round((parseFloat(rejectedQtyStr) || 0) * 1000) / 1000;
       if (rejectedQty < 0) rejectedQty = 0;
-
       const rejUnits = Math.min(totalUnits, toRealUnits(rejectedQty, packSize));
       if (toRealUnits(rejectedQty, packSize) > totalUnits) {
-        const maxPaq = Math.floor(totalUnits / packSize);
-        const maxUnd = totalUnits % packSize;
-        rejectedQty = maxPaq + (maxUnd / 1000);
+        rejectedQty = Math.floor(totalUnits / packSize) + ((totalUnits % packSize) / 1000);
       }
 
       item.cantRechazada = rejectedQty;
       if (totalUnits > 0) {
         const unitPrice = (item.subtotalOriginal || 0) / totalUnits;
-        const deliveredUnits = Math.max(0, totalUnits - rejUnits);
-        item.subtotalActual = Math.round(deliveredUnits * unitPrice * 100) / 100;
-      } else {
-        item.subtotalActual = 0;
-      }
+        item.subtotalActual = Math.round(Math.max(0, totalUnits - rejUnits) * unitPrice * 100) / 100;
+      } else item.subtotalActual = 0;
 
       await saveClientsToFirebase();
       renderClientsList();
@@ -1320,39 +1061,22 @@
       const client = currentClientsData[idx];
       if (!client) return;
       let customObs = "";
-
       if (status === 'RECHAZADO' || status === 'CERRADO') {
-        const motivo = prompt("Motivo del rechazo total (ej. Local cerrado):", "Cerrado / Ausente");
+        const motivo = prompt("Motivo del rechazo total:", "Cerrado / Ausente");
         if (motivo === null) return;
         customObs = motivo.trim() || "Rechazado";
-        if (client.items) {
-          client.items.forEach(item => {
-            item.cantRechazada = item.cantidad;
-            item.subtotalActual = 0;
-            item.estadoItem = 'RECHAZADO';
-          });
-        }
-      }
-      else if (status === 'ENTREGADO' || status === 'PENDIENTE') {
-        if (client.items) {
-          client.items.forEach(item => {
-            item.cantRechazada = 0;
-            item.subtotalActual = item.subtotalOriginal;
-            item.estadoItem = 'OK';
-          });
-        }
-      }
-      else if (status === 'PARCIAL') {
+        if (client.items) client.items.forEach(item => { item.cantRechazada = item.cantidad; item.subtotalActual = 0; item.estadoItem = 'RECHAZADO'; });
+      } else if (status === 'ENTREGADO' || status === 'PENDIENTE') {
+        if (client.items) client.items.forEach(item => { item.cantRechazada = 0; item.subtotalActual = item.subtotalOriginal; item.estadoItem = 'OK'; });
+      } else if (status === 'PARCIAL') {
         customObs = client.obs || "Entrega Incompleta";
         if ((client.estado === 'RECHAZADO' || client.estado === 'CERRADO') && client.items) {
           client.items.forEach(item => { item.cantRechazada = 0; item.subtotalActual = item.subtotalOriginal; item.estadoItem = 'OK'; });
         }
-      }
-      else if (status === 'REPASO') { customObs = "Repaso"; }
+      } else if (status === 'REPASO') customObs = "Repaso";
 
       client.estado = status;
       client.obs = customObs;
-
       await saveClientsToFirebase();
       renderDriverLMapPoints();
       renderClientsList();
@@ -1361,39 +1085,22 @@
     }
 
     function buildWhatsAppReport(c, routeCode) {
-      const money2 = n => (Number(n) || 0).toFixed(2);
       const f = computeFinancials([c]);
-      const lines = [
-        'Transporte: ' + (routeCode || currentRouteCode || ''),
-        'Vendedor: ' + (c.vendedor || ''),
-        'Cliente: ' + (c.codCliente || ''),
-        'Subtotal: S/ ' + money2(f.prog)
-      ];
+      const lines = ['Transporte: ' + (routeCode || currentRouteCode || ''), 'Vendedor: ' + (c.vendedor || ''), 'Cliente: ' + (c.codCliente || ''), 'Subtotal: S/ ' + money(f.prog)];
       if (c.estado === 'PARCIAL') {
-        lines.push('A recibir: S/ ' + money2(f.ent));
-        lines.push('Rechazado: S/ ' + money2(f.rech));
-        (c.items || []).filter(it => it.cantRechazada > 0).forEach(it => {
-          const packSize = getPackSize(it.articulo);
-          const rejUnits = toRealUnits(it.cantRechazada, packSize);
-          lines.push('- ' + rejUnits + ' und. ' + (it.articulo || it.codArticulo || ''));
-        });
+        lines.push('A recibir: S/ ' + money(f.ent));
+        lines.push('Rechazado: S/ ' + money(f.rech));
+        (c.items || []).filter(it => it.cantRechazada > 0).forEach(it => lines.push('- ' + toRealUnits(it.cantRechazada, getPackSize(it.articulo)) + ' und. ' + (it.articulo || it.codArticulo || '')));
         lines.push('Motivo: ' + (c.obs || 'Entrega parcial'));
-      } else {
-        lines.push('Motivo: ' + (c.obs || 'Rechazado'));
-      }
+      } else lines.push('Motivo: ' + (c.obs || 'Rechazado'));
       return lines.join('\n');
     }
-    function sendWhatsAppReport(idx) {
-      const c = currentClientsData[idx]; if (!c) return;
-      window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildWhatsAppReport(c)), '_blank');
-    }
+    function sendWhatsAppReport(idx) { const c = currentClientsData[idx]; if (c) window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildWhatsAppReport(c)), '_blank'); }
 
     let rejList = [], rejFilter = 'ALL', rejScope = 'driver';
     function collectRejections(scope) {
       const list = [];
-      const take = (clients, route) => clients.forEach(c => {
-        if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO' || c.estado === 'PARCIAL') list.push({ c, route, scope });
-      });
+      const take = (clients, route) => clients.forEach(c => { if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO' || c.estado === 'PARCIAL') list.push({ c, route, scope }); });
       let title, file;
       if (scope === 'admin') {
         if (selectedAdminRouteKey === 'ALL') { Object.keys(adminAllRoutesMap).forEach(r => take(adminAllRoutesMap[r], r)); title = 'Rechazos · todas las rutas'; file = 'Rechazos_Todas_las_rutas'; }
@@ -1401,361 +1108,142 @@
       } else { take(currentClientsData, currentRouteCode); title = 'Rechazos · Ruta ' + currentRouteCode; file = 'Rechazos_Ruta' + currentRouteCode; }
       return { list, title, file };
     }
-    function showRejections(scope, filter) {
-      rejFilter = filter || 'ALL'; rejScope = scope;
-      const col = collectRejections(scope); rejList = col.list;
-      document.getElementById('rejectExportBtn').classList.toggle('hidden', scope !== 'admin');
-      document.getElementById('rejectTitle').innerText = col.title;
-      document.getElementById('rejectModal').classList.remove('hidden');
-      renderRejections();
-    }
+    function showRejections(scope, filter) { rejFilter = filter || 'ALL'; rejScope = scope; const col = collectRejections(scope); rejList = col.list; document.getElementById('rejectExportBtn').classList.toggle('hidden', scope !== 'admin'); document.getElementById('rejectTitle').innerText = col.title; document.getElementById('rejectModal').classList.remove('hidden'); renderRejections(); }
     function setRejFilter(f) { rejFilter = f; renderRejections(); }
-
     function exportRejectionsExcel(scope) {
       const col = collectRejections(scope || 'admin');
-      if (!col.list.length) { alert('No hay rechazos para exportar.'); return; }
+      if (!col.list.length) return alert('No hay rechazos para exportar.');
       const fecha = getTodayKey();
-      const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
       const clientes = [], productos = [];
       col.list.forEach(({ c, route }) => {
-        const f = computeFinancials([c]);
-        const parcial = c.estado === 'PARCIAL';
-        clientes.push({
-          'Fecha': fecha, 'Ruta': route, 'SEC': c.sec, 'Cód. Cliente': c.codCliente, 'Cliente': c.name,
-          'Vendedor': c.vendedor, 'Tipo': parcial ? 'Parcial' : 'Rechazo total',
-          'Subtotal boleta': r2(f.prog), 'A recibir': r2(f.ent), 'Monto rechazado': r2(f.rech),
-          'Motivo': c.obs || (parcial ? 'Entrega parcial' : 'Rechazado'), 'Dirección': c.domicilio || ''
-        });
-        (c.items || []).filter(it => it.cantRechazada > 0).forEach(it => {
-          const sp = splitQty(it.cantRechazada);
-          const packSize = getPackSize(it.articulo);
-          const rejUnits = toRealUnits(it.cantRechazada, packSize);
-          productos.push({
-            'Fecha': fecha, 'Ruta': route, 'Cód. Cliente': c.codCliente, 'Cliente': c.name, 'Vendedor': c.vendedor,
-            'Cód. Artículo': it.codArticulo || '', 'Producto': it.articulo || '',
-            'Und. rechazadas': rejUnits, 'Paquetes': sp.paq, 'Unidades': sp.und,
-            'Importe rechazado': r2((it.subtotalOriginal || 0) - (it.subtotalActual || 0)),
-            'Motivo': c.obs || (parcial ? 'Entrega parcial' : 'Rechazado')
-          });
-        });
+        const f = computeFinancials([c]); const parcial = c.estado === 'PARCIAL';
+        clientes.push({ Fecha: fecha, Ruta: route, SEC: c.sec, Cliente: c.name, Vendedor: c.vendedor, Tipo: parcial ? 'Parcial' : 'Total', Original: f.prog, Entrega: f.ent, Rechazo: f.rech, Motivo: c.obs || '' });
+        (c.items || []).filter(it => it.cantRechazada > 0).forEach(it => productos.push({ Fecha: fecha, Ruta: route, Cliente: c.name, Producto: it.articulo || '', UndRech: toRealUnits(it.cantRechazada, getPackSize(it.articulo)), Motivo: c.obs || '' }));
       });
-      const name = col.file + '_' + fecha;
       if (window.XLSX) {
         const wb = XLSX.utils.book_new();
-        const w1 = XLSX.utils.json_to_sheet(clientes);
-        w1['!cols'] = [10, 7, 6, 12, 38, 9, 14, 14, 14, 15, 30, 40].map(w => ({ wch: w }));
-        XLSX.utils.book_append_sheet(wb, w1, 'Rechazos');
-        const w2 = XLSX.utils.json_to_sheet(productos.length ? productos : [{ 'Aviso': 'Sin productos rechazados' }]);
-        w2['!cols'] = [10, 7, 12, 38, 9, 13, 44, 14, 10, 10, 16, 30].map(w => ({ wch: w }));
-        XLSX.utils.book_append_sheet(wb, w2, 'Productos');
-        XLSX.writeFile(wb, name + '.xlsx');
-      } else {
-        const esc_ = v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
-        const keys = Object.keys(clientes[0]);
-        const csv = '\ufeff' + keys.map(esc_).join(';') + '\n' + clientes.map(r => keys.map(k => esc_(r[k])).join(';')).join('\n');
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-        a.download = name + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clientes), 'Rechazos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(productos.length ? productos : [{ Aviso: 'Sin productos' }]), 'Productos');
+        XLSX.writeFile(wb, `${col.file}_${fecha}.xlsx`);
       }
     }
     function renderRejections() {
-      const all = rejList;
-      const rows = all.filter(r => rejFilter === 'ALL' || (rejFilter === 'TOTAL' ? r.c.estado !== 'PARCIAL' : r.c.estado === 'PARCIAL'));
-      const nTot = all.filter(r => r.c.estado !== 'PARCIAL').length, nPar = all.length - nTot;
-      const money_ = rows.reduce((a, r) => a + computeFinancials([r.c]).rech, 0);
-      const chip = (f, label) => `<button onclick="setRejFilter('${f}')" class="px-3 py-1 rounded-full border text-xs font-bold ${rejFilter === f ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300'}">${label}</button>`;
-      document.getElementById('rejectSummary').innerHTML =
-        `<div class="flex flex-wrap gap-2 mb-1.5">${chip('ALL', 'Todos (' + all.length + ')')}${chip('TOTAL', 'Rechazo total (' + nTot + ')')}${chip('PARCIAL', 'Parciales (' + nPar + ')')}</div>` +
-        `Monto rechazado: <span class="text-rose-600">S/ ${money(money_)}</span>`;
+      const rows = rejList.filter(r => rejFilter === 'ALL' || (rejFilter === 'TOTAL' ? r.c.estado !== 'PARCIAL' : r.c.estado === 'PARCIAL'));
       document.getElementById('rejectList').innerHTML = rows.length ? rows.map(r => {
-        const c = r.c, k = all.indexOf(r), f = computeFinancials([c]);
-        const prods = c.estado === 'PARCIAL' ? (c.items || []).filter(it => it.cantRechazada > 0).map(it => {
-          const packSize = getPackSize(it.articulo);
-          const rejUnits = toRealUnits(it.cantRechazada, packSize);
-          return `<li class="text-[12px] text-slate-600">${rejUnits} und. · ${esc(it.articulo || it.codArticulo || '')}</li>`;
-        }).join('') : '';
-        return `<div class="border border-slate-200 rounded-xl p-3 ${c.estado === 'PARCIAL' ? 'bg-amber-50/70' : 'bg-rose-50/60'}">
-          <div class="flex justify-between items-start gap-2">
-            <p class="font-black text-slate-900 text-sm">#${esc(c.sec)} · ${esc(c.name)}</p>
-            <span class="status-badge status-${c.estado} shrink-0">${c.estado}</span>
-          </div>
-          <p class="text-xs text-slate-500 mt-0.5">Cód: ${esc(c.codCliente)} · Vend: ${esc(c.vendedor)}${scopeAdmin(r) ? ' · Ruta ' + esc(r.route) : ''}</p>
-          <p class="text-sm font-bold text-rose-700 mt-1">Rechazado: S/ ${money(f.rech)} · Entrega: <span class="text-emerald-700">S/ ${money(f.ent)}</span> <span class="text-slate-400 font-semibold">de S/ ${money(f.prog)}</span></p>
-          <p class="text-xs font-bold text-slate-700">Motivo: ${esc(c.obs || (c.estado === 'PARCIAL' ? 'Entrega parcial' : 'Rechazado'))}</p>
-          ${prods ? `<ul class="mt-1 list-disc pl-5">${prods}</ul>` : ''}
-          <div class="flex gap-2 mt-2">
-            <button onclick="sendRejWA(${k})" class="flex-1 bg-[#128C7E] text-white font-bold py-2 rounded-lg text-xs"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button>
-            ${r.scope === 'driver' ? `<button onclick="focusRej(${k})" class="flex-1 bg-slate-100 border border-slate-300 text-slate-700 font-bold py-2 rounded-lg text-xs"><i class="fa-solid fa-location-dot mr-1"></i> Ver en mapa</button>` : ''}
-          </div></div>`;
-      }).join('') : '<p class="text-center text-slate-400 font-semibold py-8">No hay rechazos.</p>';
+        const c = r.c, f = computeFinancials([c]);
+        return `<div class="border rounded-xl p-3 bg-rose-50/50"><p class="font-black text-sm">#${esc(c.sec)} · ${esc(c.name)} <span class="status-badge status-${c.estado}">${c.estado}</span></p><p class="text-xs font-bold text-rose-700 mt-1">Rechazado: S/ ${money(f.rech)} · Entrega: S/ ${money(f.ent)} · Motivo: ${esc(c.obs || '')}</p></div>`;
+      }).join('') : '<p class="text-center text-slate-400 py-8">No hay rechazos.</p>';
     }
-    function scopeAdmin(r) { return r.scope === 'admin' && selectedAdminRouteKey === 'ALL'; }
-    function sendRejWA(k) { const r = rejList[k]; if (r) window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildWhatsAppReport(r.c, r.route)), '_blank'); }
-    function focusRej(k) { const r = rejList[k]; if (!r) return; closeRejections(); selectClientForSidePanel(r.c._idx, true, true); }
     function closeRejections() { document.getElementById('rejectModal').classList.add('hidden'); }
 
     function isMobile() { return window.matchMedia('(max-width: 767px)').matches; }
-    function setSheetLevel(n) {
-      sheetLevel = n;
-      const p = document.getElementById('floatingSidePanel'); if (p) p.dataset.level = String(n);
-      setTimeout(() => { if (driverLMap) { driverLMap.invalidateSize(); keepSelectedAboveSheet(); } }, 120);
-    }
+    function setSheetLevel(n) { sheetLevel = n; const p = document.getElementById('floatingSidePanel'); if (p) p.dataset.level = String(n); setTimeout(() => { if (driverLMap) driverLMap.invalidateSize(); }, 120); }
     function cycleSheet() { setSheetLevel(sheetLevel >= 2 ? 0 : sheetLevel + 1); }
-    function keepSelectedAboveSheet() {
-      if (!isMobile() || !driverLMap || selectedClientIndex === null) return;
-      const c = currentClientsData[selectedClientIndex];
-      const panel = document.getElementById('floatingSidePanel');
-      if (!c || !c.lat || !c.lon || panel.classList.contains('hidden')) return;
-      const mapRect = document.getElementById('driverLeafletMapContainer').getBoundingClientRect();
-      const visTop = Math.max(mapRect.top, 0), visBottom = Math.min(mapRect.bottom, panel.getBoundingClientRect().top);
-      if (visBottom - visTop < 120) return;
-      const pt = driverLMap.latLngToContainerPoint([c.lat, c.lon]);
-      const dy = pt.y - ((visTop + visBottom) / 2 - mapRect.top);
-      if (Math.abs(dy) > 8) driverLMap.panBy([0, dy], { animate: false });
-    }
-
-    function closeSidePanel() {
-      selectedClientIndex = null; lastPanelIdx = null;
-      const pn = document.getElementById('floatingSidePanel');
-      pn.classList.add('hidden'); pn.classList.remove('flex');
-      if (driverLMap) {
-        renderDriverLMapPoints();
-        setTimeout(() => { driverLMap.invalidateSize(); }, 80);
-      }
-    }
+    function closeSidePanel() { selectedClientIndex = null; lastPanelIdx = null; const pn = document.getElementById('floatingSidePanel'); pn.classList.add('hidden'); pn.classList.remove('flex'); if (driverLMap) { renderDriverLMapPoints(); setTimeout(() => driverLMap.invalidateSize(), 80); } }
 
     function renderClientsList() {
       const list = document.getElementById('driverClientsList');
-      list.innerHTML = filteredClientsData.map(c => {
-        const totalActual = computeClientTotal(c);
-        return `
-          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2 cursor-pointer hover:border-indigo-400 transition" onclick="selectClientForSidePanel(${c._idx}, true, true)">
-            <div class="flex justify-between items-center gap-2">
-              <span class="font-black text-slate-900 text-sm">#${c.sec} · ${esc(c.name)} (Cod: ${esc(c.codCliente)})</span>
-              <span class="status-badge status-${c.estado} shrink-0">${c.estado}</span>
-            </div>
-            <p class="text-xs text-slate-600"><i class="fa-solid fa-location-dot text-rose-500"></i> ${esc(c.domicilio)}</p>
-            ${c.obs ? `<p class="text-xs font-bold text-rose-600">Motivo: ${esc(c.obs)}</p>` : ''}
-            <div class="flex justify-between items-center pt-2 gap-2">
-              <span class="text-xs font-bold text-emerald-700">Total a Cobrar: S/ ${money(totalActual)}</span>
-              <span class="text-xs text-indigo-600 font-bold hover:underline">Ver Boleta →</span>
-            </div>
-          </div>`;
-      }).join('');
+      list.innerHTML = filteredClientsData.map(c => `<div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-1 cursor-pointer hover:border-indigo-400" onclick="selectClientForSidePanel(${c._idx}, true, true)"><div class="flex justify-between items-center"><span class="font-black text-sm">#${c.sec} · ${esc(c.name)}</span><span class="status-badge status-${c.estado}">${c.estado}</span></div><p class="text-xs text-slate-600">${esc(c.domicilio)}</p><p class="text-xs font-bold text-emerald-700">Total a Cobrar: S/ ${money(computeClientTotal(c))}</p></div>`).join('');
     }
-
-    async function saveClientsToFirebase() {
-      await db.collection('routes').doc(currentDocId).update({
-        clients: currentClientsData.map(c => { const { _idx, ...rest } = c; return rest; })
-      });
-    }
+    async function saveClientsToFirebase() { await db.collection('routes').doc(currentDocId).update({ clients: currentClientsData.map(c => { const { _idx, ...rest } = c; return rest; }) }); }
 
     function logoutDriverSession() {
       if (unsubscribeRoute) { unsubscribeRoute(); unsubscribeRoute = null; }
-      toggleMapExpand(false);
-      selectedClientIndex = null; lastPanelIdx = null;
-      const pn = document.getElementById('floatingSidePanel');
-      pn.classList.add('hidden'); pn.classList.remove('flex');
-      if (driverMapHasRoute()) { driverLMap.removeControl(routePolyline); routePolyline = null; }
-      if (driverLayerGroup) driverLayerGroup.clearLayers();
-      pointCircles.clear(); if (labelLayer) labelLayer.clearLayers();
-      stopGps(true); gpsFollow = false; sheetLevel = 1; sheetPrevLevel = 1; document.getElementById('floatingSidePanel').dataset.level = '1';
-      currentClientsData = []; filteredClientsData = []; currentRouteCode = null; currentDocId = null;
-      currentTruckId = null; currentDeviceTag = '';
-      document.getElementById('driverRouteContainer').classList.add('hidden');
-      document.getElementById('driverLoginCard').classList.remove('hidden');
+      toggleMapExpand(false); closeSidePanel();
+      if (driverLayerGroup) driverLayerGroup.clearLayers(); pointCircles.clear(); if (labelLayer) labelLayer.clearLayers();
+      stopGps(true); gpsFollow = false; currentClientsData = []; filteredClientsData = []; currentRouteCode = null; currentDocId = null; currentTruckId = null; currentDeviceTag = '';
+      document.getElementById('driverRouteContainer').classList.add('hidden'); document.getElementById('driverLoginCard').classList.remove('hidden');
     }
-    function driverMapHasRoute() { return !!(driverLMap && routePolyline); }
-
     document.getElementById('inputRouteCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadDriverRoute(); });
-
     function setGpsLabel(t) { const el = document.getElementById('btnGpsLabel'); if (el) el.innerText = t; }
 
     function startGps() {
-      if (!navigator.geolocation) { setGpsLabel('GPS no disponible'); return; }
+      if (!navigator.geolocation) return setGpsLabel('GPS no disponible');
       if (gpsWatchId === null) {
-        gpsActive = true;
-        setGpsLabel('GPS: buscando…');
-        gpsWatchId = navigator.geolocation.watchPosition(onGpsPosition, onGpsError, {
-          enableHighAccuracy: true,
-          maximumAge: 2000,
-          timeout: 20000
-        });
+        gpsActive = true; setGpsLabel('GPS: buscando…');
+        gpsWatchId = navigator.geolocation.watchPosition(onGpsPosition, onGpsError, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
       }
       requestWakeLock();
-      if (!gpsHeartbeatTimer) {
-        gpsHeartbeatTimer = setInterval(() => {
-          if (!currentRouteCode) return;
-          if (!gpsActive && navigator.geolocation) {
-            gpsWatchId = null;
-            startGps();
-          }
-          if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-              pos => onGpsPosition(pos),
-              err => onGpsError(err),
-              { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
-            );
-          }
-        }, 15000);
-      }
+      if (!gpsHeartbeatTimer) gpsHeartbeatTimer = setInterval(() => { if (currentRouteCode && navigator.geolocation) navigator.geolocation.getCurrentPosition(onGpsPosition, onGpsError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }); }, 15000);
     }
-
     function stopGps(markOffline) {
       if (gpsHeartbeatTimer) { clearInterval(gpsHeartbeatTimer); gpsHeartbeatTimer = null; }
       if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
       gpsActive = false;
-      if (driverLMap) {
-        if (meMarker) { driverLMap.removeLayer(meMarker); meMarker = null; }
-        if (meAccuracy) { driverLMap.removeLayer(meAccuracy); meAccuracy = null; }
-      }
-      releaseWakeLock();
-      setGpsLabel('GPS: activo');
+      if (driverLMap) { if (meMarker) { driverLMap.removeLayer(meMarker); meMarker = null; } if (meAccuracy) { driverLMap.removeLayer(meAccuracy); meAccuracy = null; } }
+      releaseWakeLock(); setGpsLabel('GPS: activo');
       const docKey = currentTruckId || currentRouteCode;
-      if (markOffline && docKey) {
-        db.collection('trucks').doc(String(docKey)).set({ online: false, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
-      }
+      if (markOffline && docKey) db.collection('trucks').doc(String(docKey)).set({ online: false, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
     }
-
     function onGpsPosition(pos) {
-      if (!driverLMap) return;
-      gpsActive = true;
-      const { latitude: lat, longitude: lon, accuracy, heading, speed } = pos.coords;
-      const ll = [lat, lon];
+      if (!driverLMap) return; gpsActive = true;
+      const { latitude: lat, longitude: lon, accuracy, heading, speed } = pos.coords; const ll = [lat, lon];
       if (!meMarker) {
         meAccuracy = L.circle(ll, { radius: accuracy || 20, color: '#2563eb', weight: 1, fillColor: '#3b82f6', fillOpacity: 0.14, interactive: false }).addTo(driverLMap);
-        meMarker = L.marker(ll, { icon: L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(driverLMap);
-      } else {
-        meMarker.setLatLng(ll); meAccuracy.setLatLng(ll); meAccuracy.setRadius(accuracy || 20);
-      }
-      if (gpsFollow) { driverLMap.panTo(ll, { animate: true }); setGpsLabel('GPS: siguiendo'); }
-      else setGpsLabel('GPS: activo');
+        meMarker = L.marker(ll, { icon: L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 1000 }).addTo(driverLMap);
+      } else { meMarker.setLatLng(ll); meAccuracy.setLatLng(ll); meAccuracy.setRadius(accuracy || 20); }
+      if (gpsFollow) { driverLMap.panTo(ll, { animate: true }); setGpsLabel('GPS: siguiendo'); } else setGpsLabel('GPS: activo');
       sendTruckPosition(lat, lon, accuracy, heading, speed);
     }
-
-    function onGpsError(err) {
-      setGpsLabel(err && err.code === 1 ? 'GPS: sin permiso' : 'GPS: buscando…');
-    }
-
-    function centerOnMyGps() {
-      if (!gpsActive) startGps();
-      gpsFollow = true;
-      if (meMarker && driverLMap) {
-        driverLMap.setView(meMarker.getLatLng(), Math.max(driverLMap.getZoom(), 18));
-        setGpsLabel('GPS: siguiendo');
-      } else {
-        setGpsLabel('GPS: buscando…');
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(pos => {
-            onGpsPosition(pos);
-            if (driverLMap) driverLMap.setView([pos.coords.latitude, pos.coords.longitude], Math.max(driverLMap.getZoom(), 18));
-          }, err => onGpsError(err), { enableHighAccuracy: true, timeout: 15000 });
-        }
-      }
-    }
-
+    function onGpsError(err) { setGpsLabel(err && err.code === 1 ? 'GPS: sin permiso' : 'GPS: buscando…'); }
+    function centerOnMyGps() { if (!gpsActive) startGps(); gpsFollow = true; if (meMarker && driverLMap) { driverLMap.setView(meMarker.getLatLng(), Math.max(driverLMap.getZoom(), 18)); setGpsLabel('GPS: siguiendo'); } }
     function sendTruckPosition(lat, lon, accuracy, heading, speed) {
       if (!currentRouteCode || !currentTruckId) return;
-      const now = Date.now();
-      if (now - lastGpsSent < 5000) return;
+      const now = Date.now(); if (now - lastGpsSent < 5000) return;
       const here = L.latLng(lat, lon);
       if (lastGpsPos && here.distanceTo(lastGpsPos) < 5 && now - lastGpsSent < 20000) return;
       lastGpsSent = now; lastGpsPos = here;
       db.collection('trucks').doc(currentTruckId).set({
-        id: currentTruckId,
-        code: String(currentRouteCode),
-        deviceTag: String(currentDeviceTag),
-        label: `T${currentTruckId}`,
-        routeDate: getTodayKey(),
-        lat, lon,
-        accuracy: Math.round(accuracy || 0),
-        heading: (heading === null || heading === undefined || isNaN(heading)) ? null : Math.round(heading),
+        id: currentTruckId, code: String(currentRouteCode), deviceTag: String(currentDeviceTag), label: `T${currentTruckId}`,
+        routeDate: getTodayKey(), lat, lon, accuracy: Math.round(accuracy || 0),
         speed: (speed === null || speed === undefined || isNaN(speed)) ? null : Math.round(speed * 3.6),
-        online: true,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).catch(e => { setGpsLabel('GPS: reintentando'); console.warn('trucks:', e); });
+        online: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(() => {});
     }
-
     async function requestWakeLock() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
     function releaseWakeLock() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && currentRouteCode) {
-        startGps();
-      }
-    });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentRouteCode) startGps(); });
 
     async function pruneStaleTrucks(snap) {
       if (prunedStaleTrucksOnce || !snap) return;
       prunedStaleTrucksOnce = true;
-      const staleDocs = [];
-      snap.forEach(d => {
-        if (!isTruckUpdatedToday(d.data())) staleDocs.push(d.ref);
-      });
-      if (!staleDocs.length) return;
-      try {
-        const batch = db.batch();
-        staleDocs.slice(0, 400).forEach(ref => batch.delete(ref));
-        await batch.commit();
-      } catch (e) {
-        console.warn('pruneStaleTrucks:', e);
-      }
+      const stale = []; snap.forEach(d => { if (!isTruckUpdatedToday(d.data())) stale.push(d.ref); });
+      if (!stale.length) return;
+      try { const batch = db.batch(); stale.slice(0, 400).forEach(ref => batch.delete(ref)); await batch.commit(); } catch (e) {}
     }
 
     function startTrucksListener() {
       if (trucksUnsub) return;
       trucksUnsub = db.collection('trucks').onSnapshot(snap => {
         trucksData = {};
-        snap.forEach(d => {
-          const data = d.data();
-          if (isTruckUpdatedToday(data)) trucksData[d.id] = data;
-        });
+        snap.forEach(d => { const data = d.data(); if (isTruckUpdatedToday(data)) trucksData[d.id] = data; });
         pruneStaleTrucks(snap);
         renderTrucks();
-      }, err => {
-        const el = document.getElementById('truckList');
-        if (el) el.innerHTML = '<span class="text-rose-600">No se pudo leer la ubicación de camiones: ' + esc(err.message) + '</span>';
       });
       if (!trucksTimer) trucksTimer = setInterval(renderTrucks, 15000);
     }
 
-    function fmtAge(sec) {
-      if (sec === null) return 'sin hora';
-      if (sec < 60) return 'hace ' + Math.round(sec) + ' s';
-      if (sec < 3600) return 'hace ' + Math.round(sec / 60) + ' min';
-      return 'hace ' + Math.round(sec / 3600) + ' h';
-    }
+    function fmtAge(sec) { if (sec === null) return 'sin hora'; if (sec < 60) return 'hace ' + Math.round(sec) + ' s'; if (sec < 3600) return 'hace ' + Math.round(sec / 60) + ' min'; return 'hace ' + Math.round(sec / 3600) + ' h'; }
 
     function renderTracedRoutes() {
       if (!adminRouteLayer) return;
       adminRouteLayer.clearLayers();
       const today = getTodayKey();
-
       Object.keys(trucksData).forEach(id => {
         const t = trucksData[id];
         if (!isTruckLive(t)) return;
         if (t.routePtsDate && t.routePtsDate !== today) return;
-
         const routeCode = String(t.code || id.split('_')[0]);
         if (selectedAdminRouteKey && selectedAdminRouteKey !== 'ALL' && String(selectedAdminRouteKey) !== routeCode) return;
-
-        const pts = Array.isArray(t.routePts)
-          ? t.routePts.filter(p => p && typeof p.lat === 'number' && typeof p.lon === 'number' && (!p.date || p.date === today))
-          : [];
+        const pts = Array.isArray(t.routePts) ? t.routePts.filter(p => p && typeof p.lat === 'number' && typeof p.lon === 'number' && (!p.date || p.date === today)) : [];
         if (!pts.length) return;
-
         const line = pts.map(p => [p.lat, p.lon]);
-        if (line.length > 1) {
-          adminRouteLayer.addLayer(L.polyline(line, { color: '#2563eb', weight: 5, opacity: 0.85, dashArray: '10 8' }));
-        }
+        if (line.length > 1) adminRouteLayer.addLayer(L.polyline(line, { color: '#2563eb', weight: 5, opacity: 0.85, dashArray: '10 8' }));
         pts.forEach((p, k) => {
           adminRouteLayer.addLayer(L.marker([p.lat, p.lon], {
-            icon: L.divIcon({
-              className: 'route-num',
-              html: `<div style="background:#2563eb;color:#fff;border:2px solid #fff;border-radius:999px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k + 1}</div>`,
-              iconSize: [22, 22],
-              iconAnchor: [11, 11]
-            }),
+            icon: L.divIcon({ className: 'route-num', html: `<div style="background:#2563eb;color:#fff;border:2px solid #fff;border-radius:999px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k + 1}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] }),
             zIndexOffset: 1000
-          }).bindTooltip(`${esc(t.label || ('Ruta ' + id))} · parada ${k + 1}: #${esc(p.sec)} ${esc(p.name || '')}`, { direction: 'top' }));
+          }));
         });
       });
     }
@@ -1766,71 +1254,40 @@
       const chips = []; const seen = new Set();
       Object.keys(trucksData).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).forEach(id => {
         const t = trucksData[id];
-        if (!t || typeof t.lat !== 'number' || typeof t.lon !== 'number') return;
-        if (!isTruckLive(t)) return;
+        if (!t || typeof t.lat !== 'number' || typeof t.lon !== 'number' || !isTruckLive(t)) return;
         seen.add(id);
         const age = truckAgeSec(t);
-        const color = '#16a34a';
         const displayLabel = t.label || ('T' + id);
-        const icon = L.divIcon({ className: 'truck-wrap', html: '<div class="truck-pin" style="background:' + color + '"><i class="fa-solid fa-truck"></i> ' + esc(displayLabel) + '</div>', iconSize: [0, 0] });
-        const tip = '<b>' + esc(displayLabel) + '</b><br>' + fmtAge(age) + (t.speed !== null && t.speed !== undefined ? ' · ' + t.speed + ' km/h' : '') + ' · GPS activo';
+        const icon = L.divIcon({ className: 'truck-wrap', html: '<div class="truck-pin" style="background:#16a34a"><i class="fa-solid fa-truck"></i> ' + esc(displayLabel) + '</div>', iconSize: [0, 0] });
         let m = truckMarkers[id];
-        if (!m) {
-          m = L.marker([t.lat, t.lon], { icon, zIndexOffset: 2000 }).addTo(adminTruckLayer);
-          m.bindTooltip(tip, { direction: 'top', offset: [0, -14] });
-          m.on('click', () => focusTruck(id));
-          truckMarkers[id] = m;
-        } else {
-          m.setLatLng([t.lat, t.lon]); m.setIcon(icon); m.setTooltipContent(tip);
-        }
-        chips.push('<button data-id="' + esc(id) + '" onclick="focusTruck(this.dataset.id)" class="px-3 py-1 rounded-xl border bg-white shadow-sm hover:bg-indigo-50 border-emerald-300 text-emerald-700"><i class="fa-solid fa-truck mr-1"></i> ' + esc(displayLabel) + ' · ' + fmtAge(age) + '</button>');
+        if (!m) { m = L.marker([t.lat, t.lon], { icon, zIndexOffset: 2000 }).addTo(adminTruckLayer); m.on('click', () => focusTruck(id)); truckMarkers[id] = m; }
+        else { m.setLatLng([t.lat, t.lon]); m.setIcon(icon); }
+        chips.push('<button data-id="' + esc(id) + '" onclick="focusTruck(this.dataset.id)" class="px-3 py-1 rounded-xl border bg-white shadow-sm border-emerald-300 text-emerald-700"><i class="fa-solid fa-truck mr-1"></i> ' + esc(displayLabel) + ' · ' + fmtAge(age) + '</button>');
       });
       Object.keys(truckMarkers).forEach(id => { if (!seen.has(id)) { adminTruckLayer.removeLayer(truckMarkers[id]); delete truckMarkers[id]; } });
       const list = document.getElementById('truckList');
-      if (!list) return;
-      if (chips.length > 1) chips.unshift('<button onclick="fitTrucks()" class="px-3 py-1 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-700 shadow-sm"><i class="fa-solid fa-location-crosshairs mr-1"></i> Ver todos</button>');
-      list.innerHTML = chips.length ? chips.join('') : '<span class="text-slate-400 font-normal">Ningún camión activo en este momento.</span>';
+      if (list) list.innerHTML = chips.length ? chips.join('') : '<span class="text-slate-400 font-normal">Ningún camión activo en este momento.</span>';
     }
     function focusTruck(id) { const t = trucksData[id]; if (t && adminLMap) adminLMap.setView([t.lat, t.lon], 16, { animate: true }); }
-    function fitTrucks() {
-      const pts = Object.values(trucksData).filter(t => t && isTruckLive(t) && typeof t.lat === 'number').map(t => [t.lat, t.lon]);
-      if (pts.length && adminLMap) adminLMap.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
-    }
-    function resetAdminMapView() {
-      adminMapFittedOnce = false;
-      selectAdminRoute(selectedAdminRouteKey);
-    }
+    function resetAdminMapView() { adminMapFittedOnce = false; selectAdminRoute(selectedAdminRouteKey); }
 
-    function isStaleItems(c) {
-      return !!(c.items && c.items.length > 0 && c.items.some(it => !it.codArticulo) && c.items.every(it => /^\d+$/.test(String(it.articulo).trim())));
-    }
+    function isStaleItems(c) { return !!(c.items && c.items.length > 0 && c.items.some(it => !it.codArticulo) && c.items.every(it => /^\d+$/.test(String(it.articulo).trim()))); }
     function updateStaleBanner() {
       const el = document.getElementById('staleBanner'); if (!el) return;
-      let n = 0;
-      Object.values(adminAllRoutesMap).forEach(list => list.forEach(c => { if (isStaleItems(c)) n++; }));
-      if (!n) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-      el.classList.remove('hidden');
-      el.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> ' + n + ' clientes tienen la boleta guardada solo con códigos (carga antigua). Sube tu archivo en "2. Cargar Comprobantes" para que salgan los nombres de producto.';
+      let n = 0; Object.values(adminAllRoutesMap).forEach(list => list.forEach(c => { if (isStaleItems(c)) n++; }));
+      if (!n) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden'); el.innerHTML = n + ' clientes con boleta guardada solo con códigos.';
     }
 
     function initAdminLMap() {
       if (!adminLMap) {
-        adminLMap = L.map('adminLeafletMapContainer', {
-          preferCanvas: true,
-          maxZoom: 22,
-          dragging: true,
-          touchZoom: true,
-          scrollWheelZoom: true,
-          doubleClickZoom: true,
-          boxZoom: true,
-          keyboard: true
-        }).setView([-16.3988, -71.5350], 12);
+        adminLMap = L.map('adminLeafletMapContainer', { preferCanvas: true, maxZoom: 22 }).setView([-16.3988, -71.5350], 12);
         L.tileLayer(GOOGLE_TILES, { maxZoom: 22, maxNativeZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] }).addTo(adminLMap);
         adminLayerGroup = L.layerGroup().addTo(adminLMap);
         adminRouteLayer = L.layerGroup().addTo(adminLMap);
         adminTruckLayer = L.layerGroup().addTo(adminLMap);
       }
-      setTimeout(() => { adminLMap.invalidateSize(); }, 150);
+      setTimeout(() => adminLMap.invalidateSize(), 150);
       startTrucksListener();
     }
 
@@ -1840,30 +1297,14 @@
         const selectElem = document.getElementById('adminRouteSelect');
         keysDiv.innerHTML = ''; selectElem.innerHTML = '<option value="ALL">Ver todas las rutas</option>';
         adminAllRoutesMap = {};
-
-        if (snapshot.empty) {
-          keysDiv.innerHTML = '<span class="text-slate-400 font-normal">No hay rutas cargadas.</span>';
-          updateStaleBanner();
-          if (adminLayerGroup) adminLayerGroup.clearLayers();
-          updateAdminFinancialsAndCounts([]);
-          return;
-        }
-
+        if (snapshot.empty) { keysDiv.innerHTML = '<span class="text-slate-400">No hay rutas cargadas.</span>'; updateAdminFinancialsAndCounts([]); return; }
         snapshot.forEach(doc => {
-          const routeId = doc.id;
-          const routeClients = doc.data().clients || [];
+          const routeId = doc.id; const routeClients = doc.data().clients || [];
           adminAllRoutesMap[routeId] = routeClients;
-
-          keysDiv.innerHTML += `
-            <button onclick="selectAdminRoute('${esc(routeId)}')" class="px-3 py-1 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs hover:bg-indigo-50 shadow-sm">
-              Ruta #${esc(routeId)} (${routeClients.length})
-            </button>`;
-          const opt = document.createElement('option');
-          opt.value = routeId; opt.innerText = `Ruta #${routeId}`;
-          selectElem.appendChild(opt);
+          keysDiv.innerHTML += `<button onclick="selectAdminRoute('${esc(routeId)}')" class="px-3 py-1 rounded-xl border bg-white text-slate-700 font-bold text-xs">Ruta #${esc(routeId)} (${routeClients.length})</button>`;
+          const opt = document.createElement('option'); opt.value = routeId; opt.innerText = `Ruta #${routeId}`; selectElem.appendChild(opt);
         });
         updateStaleBanner();
-        if (selectedAdminRouteKey !== 'ALL' && !adminAllRoutesMap[selectedAdminRouteKey]) selectedAdminRouteKey = 'ALL';
         selectElem.value = selectedAdminRouteKey;
         selectAdminRoute(selectedAdminRouteKey);
       });
@@ -1873,14 +1314,7 @@
       const routeChanged = selectedAdminRouteKey !== routeKey;
       selectedAdminRouteKey = routeKey;
       if (routeChanged) adminMapFittedOnce = false;
-      const sel = document.getElementById('adminRouteSelect');
-      if (sel && sel.value !== routeKey) sel.value = routeKey;
-      let clientsToRender = [];
-      if (routeKey === 'ALL') {
-        Object.values(adminAllRoutesMap).forEach(list => clientsToRender = clientsToRender.concat(list));
-      } else {
-        clientsToRender = adminAllRoutesMap[routeKey] || [];
-      }
+      let clientsToRender = routeKey === 'ALL' ? Object.values(adminAllRoutesMap).flat() : (adminAllRoutesMap[routeKey] || []);
       renderAdminLMap(clientsToRender);
       updateAdminFinancialsAndCounts(clientsToRender);
       renderTracedRoutes();
@@ -1896,53 +1330,32 @@
         if (c.estado === 'ENTREGADO') color = '#10B981';
         else if (c.estado === 'PARCIAL') color = '#F59E0B';
         else if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') color = '#EF4444';
-
-        const circle = L.circleMarker([c.lat, c.lon], {
-          radius: 6,
-          fillColor: color,
-          color: '#ffffff',
-          weight: 1.5,
-          fillOpacity: 0.92
-        });
-        circle.bindTooltip(`<b>#${esc(c.sec)} · ${esc(c.name)}</b><br>Vend: ${esc(c.vendedor)}<br>Estado: ${c.estado}`, { direction: 'top' });
-        circle.on('click', () => {
-          if (c.estado === 'ENTREGADO' || c.estado === 'PARCIAL' || c.estado === 'RECHAZADO' || c.estado === 'CERRADO') {
-            adminLMap.setView([c.lat, c.lon], 17, { animate: true });
-          }
-        });
-        adminLayerGroup.addLayer(circle);
+        adminLayerGroup.addLayer(L.circleMarker([c.lat, c.lon], { radius: 6, fillColor: color, color: '#fff', weight: 1.5, fillOpacity: 0.92 }));
         bounds.push([c.lat, c.lon]);
       });
-      if (bounds.length > 0 && adminLMap && !adminMapFittedOnce) {
-        adminLMap.fitBounds(bounds, { padding: [30, 30] });
-        adminMapFittedOnce = true;
-      }
+      if (bounds.length && !adminMapFittedOnce) { adminLMap.fitBounds(bounds, { padding: [30, 30] }); adminMapFittedOnce = true; }
     }
 
     function updateAdminFinancialsAndCounts(clients) {
-      let totalProg = 0, totalEntregado = 0, totalRechazado = 0;
-      let cntTot = clients.length, cntPend = 0, cntEnt = 0, cntRech = 0, cntParc = 0, cntRep = 0;
-
+      let pend = 0, ent = 0, rech = 0, parc = 0, rep = 0;
       clients.forEach(c => {
-        if (c.estado === 'ENTREGADO') cntEnt++;
-        else if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') cntRech++;
-        else if (c.estado === 'PARCIAL') cntParc++;
-        else if (c.estado === 'REPASO') cntRep++;
-        else cntPend++;
+        if (c.estado === 'ENTREGADO') ent++;
+        else if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') rech++;
+        else if (c.estado === 'PARCIAL') parc++;
+        else if (c.estado === 'REPASO') rep++;
+        else pend++;
       });
-      { const f = computeFinancials(clients); totalProg = f.prog; totalEntregado = f.ent; totalRechazado = f.rech; }
-
-      document.getElementById('adminCntTotal').innerText = cntTot;
-      document.getElementById('adminCntPend').innerText = cntPend;
-      document.getElementById('adminCntEnt').innerText = cntEnt;
-      document.getElementById('adminCntRech').innerText = cntRech;
-      document.getElementById('adminCntParc').innerText = cntParc;
-      document.getElementById('adminCntRep').innerText = cntRep;
-
-      document.getElementById('adminTotalProg').innerText = `S/ ${totalProg.toFixed(2)}`;
-      document.getElementById('adminTotalEntregado').innerText = `S/ ${totalEntregado.toFixed(2)}`;
-      document.getElementById('adminTotalRechazado').innerText = `S/ ${totalRechazado.toFixed(2)}`;
-      document.getElementById('adminDineroCaja').innerText = `S/ ${totalEntregado.toFixed(2)}`;
+      const f = computeFinancials(clients);
+      document.getElementById('adminCntTotal').innerText = clients.length;
+      document.getElementById('adminCntPend').innerText = pend;
+      document.getElementById('adminCntEnt').innerText = ent;
+      document.getElementById('adminCntRech').innerText = rech;
+      document.getElementById('adminCntParc').innerText = parc;
+      document.getElementById('adminCntRep').innerText = rep;
+      document.getElementById('adminTotalProg').innerText = `S/ ${f.prog.toFixed(2)}`;
+      document.getElementById('adminTotalEntregado').innerText = `S/ ${f.ent.toFixed(2)}`;
+      document.getElementById('adminTotalRechazado').innerText = `S/ ${f.rech.toFixed(2)}`;
+      document.getElementById('adminDineroCaja').innerText = `S/ ${f.ent.toFixed(2)}`;
     }
   </script>
 </body>
