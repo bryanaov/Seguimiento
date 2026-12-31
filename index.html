@@ -28,7 +28,7 @@
     .status-PENDIENTE { background-color: #F3F4F6; color: #4B5563; border: 1px solid #D1D5DB; }
     .status-ENTREGADO { background-color: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
     .status-CERRADO, .status-RECHAZADO { background-color: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
-    .status-PARCIAL { background-color: #FFEDD5; color: #C2410C; border: 1px solid #FDBA74; }
+    .status-PARCIAL { background-color: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; }
     .status-REPASO { background-color: #E0E7FF; color: #3730A3; border: 1px solid #C7D2FE; }
 
     .sec-number-tag {
@@ -47,7 +47,6 @@
     .truck-pin { position: absolute; transform: translate(-50%, -50%); color: #fff; font-weight: 800; font-size: 11px;
       padding: 3px 8px; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); white-space: nowrap; }
 
-    /* MAPA AMPLIADO (pantalla completa): el mapa y la boleta quedan lado a lado, la boleta nunca tapa los puntos */
     .map-expanded {
       position: fixed !important; inset: 0; z-index: 10000;
       border-radius: 0 !important; margin: 0 !important;
@@ -55,7 +54,6 @@
     }
     .map-expanded #mapShell { height: auto !important; flex: 1 1 0%; min-height: 0; }
 
-    /* ===== Celular: boleta como panel inferior, barra compacta, zoom más grande ===== */
     #sheetHandle { display: none; }
     @media (max-width: 767px) {
       #mapShell { height: 74vh !important; height: 74dvh !important; }
@@ -80,7 +78,7 @@
       .leaflet-control-zoom a { width: 42px !important; height: 42px !important; line-height: 42px !important; font-size: 24px !important; }
     }
 
-    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button { opacity: 1; }
   </style>
 </head>
@@ -115,7 +113,6 @@
 
     <!-- VISTA CHOFER -->
     <section id="viewDriver" class="block space-y-4">
-      <!-- LOGIN -->
       <div id="driverLoginCard" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4 max-w-lg mx-auto mt-10">
         <div class="text-center space-y-1">
           <div class="inline-flex p-3 bg-indigo-50 text-indigo-600 rounded-2xl mb-1">
@@ -135,9 +132,7 @@
         </div>
       </div>
 
-      <!-- PANEL DE RUTA CARGADA -->
       <div id="driverRouteContainer" class="hidden space-y-4">
-        <!-- CABECERA RUTA -->
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-center gap-3">
           <div class="space-y-0.5">
             <h3 class="font-black text-slate-900 text-xl" id="driverRouteTitle">Ruta #</h3>
@@ -153,7 +148,6 @@
           </div>
         </div>
 
-        <!-- TARJETAS DE CONTEO -->
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
           <div onclick="zoomToPendingPoints()" class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-500 transition">
             <p class="text-[10px] font-bold text-slate-400 uppercase"><i class="fa-solid fa-hourglass-half mr-1"></i> Pendientes</p>
@@ -167,9 +161,9 @@
             <p class="text-[10px] font-bold text-rose-600 uppercase"><i class="fa-solid fa-circle-xmark mr-1"></i> Rechazados</p>
             <p class="text-lg font-black text-rose-700" id="cntRechazados">0</p>
           </div>
-          <div onclick="showRejections('driver')" title="Ver detalle" class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 shadow-sm cursor-pointer active:scale-95 transition">
-            <p class="text-[10px] font-bold text-orange-600 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
-            <p class="text-lg font-black text-orange-700" id="cntParciales">0</p>
+          <div onclick="showRejections('driver')" title="Ver detalle" class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 shadow-sm cursor-pointer active:scale-95 transition">
+            <p class="text-[10px] font-bold text-amber-700 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
+            <p class="text-lg font-black text-amber-800" id="cntParciales">0</p>
           </div>
           <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 shadow-sm col-span-2 sm:col-span-1">
             <p class="text-[10px] font-bold text-indigo-600 uppercase"><i class="fa-solid fa-rotate-right mr-1"></i> Repasos</p>
@@ -177,7 +171,6 @@
           </div>
         </div>
 
-        <!-- TOTALES DE LA RUTA (chofer) -->
         <div class="grid grid-cols-3 gap-2" id="driverFinancials">
           <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm text-center">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Total ruta</p>
@@ -193,7 +186,6 @@
           </div>
         </div>
 
-        <!-- TARJETA DEL MAPA (se puede ampliar a pantalla completa) -->
         <div id="mapCard" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col gap-3 scroll-mt-20">
           <div class="flex justify-between items-center flex-wrap gap-2 shrink-0">
             <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
@@ -213,7 +205,6 @@
             </div>
           </div>
 
-          <!-- MAPA + BOLETA ACOPLADA (lado a lado en PC, arriba/abajo en celular) -->
           <div id="mapShell" class="flex flex-col md:flex-row gap-3 w-full h-[650px]">
             <div class="relative flex-1 min-w-0 min-h-0">
               <div id="driverLeafletMapContainer" class="absolute inset-0 bg-slate-100 rounded-xl border border-slate-200 z-0"></div>
@@ -284,8 +275,8 @@
           <p class="text-[10px] font-bold text-slate-400 uppercase"><i class="fa-solid fa-location-dot mr-1"></i> Total Clientes</p>
           <p class="text-base font-black text-slate-700" id="adminCntTotal">0</p>
         </div>
-        <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-[10px] font-bold text-slate-500 uppercase"><i class="fa-solid fa-hourglass-half mr-1"></i> Pendientes</p>
+        <div class="bg-slate-100 p-2.5 rounded-xl border border-slate-300 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-600 uppercase"><i class="fa-solid fa-hourglass-half mr-1"></i> Pendientes</p>
           <p class="text-base font-black text-slate-700" id="adminCntPend">0</p>
         </div>
         <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-sm">
@@ -296,9 +287,9 @@
           <p class="text-[10px] font-bold text-rose-600 uppercase"><i class="fa-solid fa-circle-xmark mr-1"></i> Rechazados</p>
           <p class="text-base font-black text-rose-700" id="adminCntRech">0</p>
         </div>
-        <div onclick="showRejections('admin')" title="Ver detalle" class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 shadow-sm cursor-pointer active:scale-95 transition">
-          <p class="text-[10px] font-bold text-orange-600 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
-          <p class="text-base font-black text-orange-700" id="adminCntParc">0</p>
+        <div onclick="showRejections('admin')" title="Ver detalle" class="bg-amber-50 p-2.5 rounded-xl border border-amber-300 shadow-sm cursor-pointer active:scale-95 transition">
+          <p class="text-[10px] font-bold text-amber-700 uppercase"><i class="fa-solid fa-box-open mr-1"></i> Parciales</p>
+          <p class="text-base font-black text-amber-800" id="adminCntParc">0</p>
         </div>
         <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 shadow-sm">
           <p class="text-[10px] font-bold text-indigo-600 uppercase"><i class="fa-solid fa-rotate-right mr-1"></i> Repasos</p>
@@ -330,7 +321,7 @@
         <div class="flex justify-between items-center flex-wrap gap-2">
           <div>
             <h3 class="font-bold text-slate-900 text-base">Mapa General de Rutas</h3>
-            <p class="text-[11px] text-slate-500">Arrastra libremente, haz zoom con rueda o pellizco, y toca un camión para centrarlo.</p>
+            <p class="text-[11px] text-slate-500">Gris: pendiente · Verde: entregado · Ámbar: parcial · Rojo: rechazado/cerrado · Clic en entregados/rechazados para zoom.</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="resetAdminMapView()" class="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs rounded-xl hover:bg-slate-200 transition">
@@ -393,7 +384,12 @@
     let gpsHeartbeatTimer = null;
     let sheetLevel = 1, sheetPrevLevel = 1;
 
-    // ---- Cantidades como en el Excel: entero = paquetes, decimales (x1000) = unidades sueltas
+    function getTodayKey() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
     function splitQty(q) {
       const t = Math.round((Number(q) || 0) * 1000);
       return { paq: Math.floor(t / 1000), und: t % 1000 };
@@ -407,7 +403,6 @@
       return parts.length ? parts.join(' + ') : '0';
     }
 
-    // ---- Ver/ocultar la boleta de productos (se recuerda)
     let showBoleta = false;
     try { showBoleta = localStorage.getItem('courier_show_boleta') === '1'; } catch (e) {}
     function toggleBoleta() {
@@ -420,13 +415,11 @@
     }
     let adminRouteLayer = null, adminTruckLayer = null, trucksUnsub = null, trucksTimer = null; const truckMarkers = {}; let trucksData = {};
 
-    // ---------- UTILIDADES ----------
     function esc(s) {
       return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
     function money(n) { return (Number(n) || 0).toFixed(2); }
 
-    // Lee el archivo como UTF-8 y, si no lo es, como Windows-1252 (Excel en español)
     function readFileSmart(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -440,7 +433,6 @@
       });
     }
 
-    // COLORES POR VENDEDOR
     const vendedorColors = {}; let colorVendedorIndex = 0;
     const colorPalette = ['#3b82f6', '#a855f7', '#14b8a6', '#f59e0b', '#ec4899', '#0ea5e9', '#84cc16', '#f43f5e', '#6366f1'];
     function getColorPorVendedor(vendedorId) {
@@ -464,7 +456,6 @@
     }
     function requestAdminAccess() { if (prompt("Contraseña de Administrador:") === ADMIN_PASSWORD) switchTab('admin'); }
 
-    // ---------- PARSEO DE CSV ----------
     function detectDelimiter(line) {
       const counts = { ',': (line.match(/,/g) || []).length, ';': (line.match(/;/g) || []).length, '\t': (line.match(/\t/g) || []).length };
       return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
@@ -494,8 +485,8 @@
     }
     const cell = (cols, idx) => (idx !== -1 && cols[idx] !== undefined) ? cols[idx] : '';
     const toNum = (s) => parseFloat(String(s).replace(',', '.')) || 0;
+    const normCode = (s) => String(s || '').trim().toUpperCase().replace(/\.0$/, '').replace(/^0+(?=\d)/, '');
 
-    // CSV DE RUTAS
     function parseCSV(text) {
       const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
       if (lines.length === 0) return [];
@@ -517,11 +508,11 @@
       const clients = [];
       for (let i = 1; i < lines.length; i++) {
         const cols = splitRow(lines[i], delimiter); if (cols.length < 2) continue;
-        const tpt = (idxTpt !== -1 ? cell(cols, idxTpt) : 'DEFAULT').toString().trim(); if (!tpt) continue;
+        const tpt = normCode(idxTpt !== -1 ? cell(cols, idxTpt) : 'DEFAULT'); if (!tpt) continue;
         clients.push({
           tpt,
           sec: idxSec !== -1 ? (parseInt(cell(cols, idxSec)) || i) : i,
-          codCliente: cell(cols, idxName).toString().trim().toUpperCase().replace(/\.0$/, ''),
+          codCliente: normCode(cell(cols, idxName)),
           vendedor: cell(cols, idxVend).toString().trim(),
           name: idxRazon !== -1 ? cell(cols, idxRazon) : (idxName !== -1 ? cell(cols, idxName) : 'Cliente ' + i),
           telefono: cell(cols, idxTel),
@@ -542,9 +533,8 @@
       return merged;
     }
 
-    // CSV DE COMPROBANTES
     function parseItemsCSV(text) {
-      const empty = { map: {}, info: { desc: '', cod: '', descMissing: true } };
+      const empty = { map: {}, transports: new Set(), info: { desc: '', cod: '', descMissing: true } };
       const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
       if (lines.length === 0) return empty;
       const delimiter = detectDelimiter(lines[0]);
@@ -552,6 +542,7 @@
       const headers = rawHeaders.map(normHeader);
       const getIndex = makeGetIndex(headers);
 
+      const idxTpt = getIndex(['TRANSPORTE', 'TPT', 'RUTA']);
       const idxCli = getIndex(['CLIENTE', 'COD CLIENTE']);
       const idxComp = getIndex(['COMPROBANTE', 'TIPO']);
       const idxCant = getIndex(['CANT BOLETA', 'CANTIDAD', 'BULTOS']);
@@ -587,9 +578,12 @@
       if (idxDesc === -1) { idxDesc = idxCodArt; idxCodArt = -1; descMissing = true; }
 
       const itemsMap = {};
+      const transports = new Set();
       for (let i = 1; i < lines.length; i++) {
         const cols = splitRow(lines[i], delimiter); if (cols.length < 2) continue;
-        const clienteKey = cell(cols, idxCli).toString().trim().toUpperCase().replace(/\.0$/, '');
+        const tptKey = idxTpt !== -1 ? normCode(cell(cols, idxTpt)) : '';
+        if (tptKey) transports.add(tptKey);
+        const clienteKey = normCode(cell(cols, idxCli));
         if (!clienteKey || clienteKey.includes('TOTAL')) continue;
 
         const subOrig = toNum(cell(cols, idxSub));
@@ -603,11 +597,15 @@
           subtotalActual: subOrig,
           estadoItem: 'OK'
         };
+        const compositeKey = tptKey ? `${tptKey}|${clienteKey}` : clienteKey;
+        if (!itemsMap[compositeKey]) itemsMap[compositeKey] = [];
+        itemsMap[compositeKey].push(itemObj);
         if (!itemsMap[clienteKey]) itemsMap[clienteKey] = [];
         itemsMap[clienteKey].push(itemObj);
       }
       return {
         map: itemsMap,
+        transports,
         info: {
           desc: idxDesc !== -1 ? rawHeaders[idxDesc] : '',
           headers: rawHeaders,
@@ -649,15 +647,17 @@
       try {
         status.className = "text-xs font-bold text-slate-500"; status.innerText = "Cargando...";
         const text = await readFileSmart(fileInput.files[0]);
-        const { map: itemsMap, info } = parseItemsCSV(text);
+        const { map: itemsMap, transports, info } = parseItemsCSV(text);
         const routesSnapshot = await db.collection('routes').get();
-        let updatedCount = 0; let staleLeft = 0;
+        let updatedCount = 0; let staleLeft = 0; const missingRoutes = [];
         for (const doc of routesSnapshot.docs) {
+          const routeKey = normCode(doc.id);
+          if (transports.size > 0 && !transports.has(routeKey)) missingRoutes.push(routeKey);
           let clients = doc.data().clients || [];
           let modified = false;
           clients = clients.map(c => {
-            const codClean = (c.codCliente || '').toString().trim().toUpperCase().replace(/\.0$/, '');
-            const matchedItems = itemsMap[codClean] || [];
+            const codClean = normCode(c.codCliente);
+            const matchedItems = itemsMap[`${routeKey}|${codClean}`] || itemsMap[codClean] || [];
             if (matchedItems.length > 0) {
               const old = c.items || [];
               const sameShape = old.length === matchedItems.length && old.every((o, k) => Number(o.cantidad) === Number(matchedItems[k].cantidad));
@@ -672,10 +672,11 @@
           if (modified) await db.collection('routes').doc(doc.id).update({ clients });
         }
         const detalle = info.descMissing
-          ? ` Atención: no encontré la columna con el nombre del producto (solo se muestra "${info.desc}"). Columnas de tu CSV: ${(info.headers || []).join(' | ')}.`
+          ? ` Atención: no encontré la columna con el nombre del producto.`
           : ` Producto: "${info.desc}"${info.cod ? ` · Código: "${info.cod}"` : ''}.`;
+        const warnTpt = missingRoutes.length ? ` Rutas sin comprobantes en el CSV: ${missingRoutes.join(', ')}.` : '';
         status.className = "text-xs font-bold text-emerald-600";
-        status.innerText = `Comprobantes vinculados a ${updatedCount} clientes.${detalle}${staleLeft ? ' Atención: ' + staleLeft + ' clientes siguen con solo códigos porque no están en este archivo.' : ''}`;
+        status.innerText = `Comprobantes vinculados a ${updatedCount} clientes.${detalle}${warnTpt}${staleLeft ? ' Atención: ' + staleLeft + ' clientes con códigos antiguos.' : ''}`;
         loadAdminData();
       } catch (err) {
         status.className = "text-xs font-bold text-rose-600";
@@ -684,17 +685,23 @@
     }
 
     async function clearCurrentDayData() {
-      if (!confirm("¿Deseas borrar todas las rutas y datos del día?")) return;
-      const snapshot = await db.collection('routes').get();
+      if (!confirm("¿Deseas borrar todas las rutas, trazos y datos del día?")) return;
+      const routesSnap = await db.collection('routes').get();
+      const trucksSnap = await db.collection('trucks').get();
       const batch = db.batch();
-      snapshot.forEach(doc => batch.delete(doc.ref));
+      routesSnap.forEach(doc => batch.delete(doc.ref));
+      trucksSnap.forEach(doc => batch.delete(doc.ref));
       await batch.commit();
-      alert("Datos eliminados."); loadAdminData();
+      trucksData = {};
+      if (adminRouteLayer) adminRouteLayer.clearLayers();
+      if (adminTruckLayer) adminTruckLayer.clearLayers();
+      Object.keys(truckMarkers).forEach(k => delete truckMarkers[k]);
+      alert("Datos y trazos eliminados.");
+      loadAdminData();
     }
 
-    // ---------- CARGA CHOFER ----------
     async function loadDriverRoute() {
-      const inputCode = document.getElementById('inputRouteCode').value.trim();
+      const inputCode = normCode(document.getElementById('inputRouteCode').value);
       if (!inputCode) return alert("Ingresa tu código de ruta.");
       let docSnap;
       try { docSnap = await db.collection('routes').doc(inputCode).get(); }
@@ -753,7 +760,6 @@
       setTimeout(() => { if (driverLMap) driverLMap.invalidateSize(); }, 200);
     }
 
-    // ---------- AMPLIAR MAPA ----------
     function toggleMapExpand(force) {
       mapExpanded = typeof force === 'boolean' ? force : !mapExpanded;
       document.getElementById('mapCard').classList.toggle('map-expanded', mapExpanded);
@@ -780,7 +786,6 @@
       renderClientsList();
     }
 
-    // Importes de una lista de clientes
     function computeFinancials(clients) {
       let prog = 0, ent = 0, rech = 0;
       clients.forEach(c => {
@@ -826,7 +831,7 @@
         let opacity = 1.0;
         if (c.estado === 'ENTREGADO') { fillColor = '#10B981'; opacity = 0.5; }
         else if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') { fillColor = '#EF4444'; opacity = 0.6; }
-        else if (c.estado === 'PARCIAL') { fillColor = '#F97316'; opacity = 0.7; }
+        else if (c.estado === 'PARCIAL') { fillColor = '#F59E0B'; opacity = 0.78; }
         else if (c.estado === 'REPASO') { fillColor = '#6366F1'; opacity = 0.8; }
 
         const style = {
@@ -911,7 +916,6 @@
         });
     }
 
-    // ---------- BOLETA DEL CLIENTE ----------
     function computeClientTotal(c) {
       if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') return 0;
       return c.items && c.items.length > 0
@@ -937,17 +941,17 @@
           if (c.estado === 'PARCIAL') {
             const r = splitQty(item.cantRechazada || 0), mx = splitQty(item.cantidad);
             extraControls = `
-              <div class="mt-2 bg-orange-50 p-2 rounded-lg border border-orange-200">
-                <p class="text-[13px] font-bold text-orange-700 mb-1.5">Cantidad a rechazar:</p>
+              <div class="mt-2 bg-amber-50 p-2 rounded-lg border border-amber-300">
+                <p class="text-[13px] font-bold text-amber-800 mb-1.5">Cantidad a rechazar:</p>
                 <div class="flex items-end gap-2">
                   <label class="flex-1 text-[11px] font-bold text-slate-600">Paquetes
                     <input id="rq-p-${i}" type="number" inputmode="numeric" min="0" max="${mx.paq}" value="${r.paq}"
                       onchange="updateItemPartialQty(${c._idx}, ${i})"
-                      class="w-full mt-0.5 px-2 py-2 text-base border border-orange-300 rounded-lg font-bold text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-orange-500"></label>
+                      class="w-full mt-0.5 px-2 py-2 text-base border border-amber-300 rounded-lg font-bold text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-amber-500"></label>
                   <label class="flex-1 text-[11px] font-bold text-slate-600">Unidades
                     <input id="rq-u-${i}" type="number" inputmode="numeric" min="0" max="999" value="${r.und}"
                       onchange="updateItemPartialQty(${c._idx}, ${i})"
-                      class="w-full mt-0.5 px-2 py-2 text-base border border-orange-300 rounded-lg font-bold text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-orange-500"></label>
+                      class="w-full mt-0.5 px-2 py-2 text-base border border-amber-300 rounded-lg font-bold text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-amber-500"></label>
                   <button onclick="rejectWholeItem(${c._idx}, ${i})" class="shrink-0 bg-rose-600 text-white font-bold text-[12px] px-3 py-2.5 rounded-lg">Todo</button>
                 </div>
               </div>`;
@@ -997,7 +1001,7 @@
       const showProducts = showBoleta || c.estado === 'PARCIAL';
       panel.dataset.boleta = showProducts ? '1' : '0';
       const toggleBtn = c.estado === 'PARCIAL'
-        ? `<p class="font-bold text-orange-700 text-[13px] bg-orange-50 border border-orange-200 rounded-lg px-3 py-2"><i class="fa-solid fa-box-open mr-1"></i> Parcial: indica qué productos y cuántas unidades se rechazan (${nItems} productos)</p>`
+        ? `<p class="font-bold text-amber-800 text-[13px] bg-amber-50 border border-amber-300 rounded-lg px-3 py-2"><i class="fa-solid fa-box-open mr-1"></i> Parcial: indica qué productos y cuántas unidades se rechazan (${nItems} productos)</p>`
         : `<button onclick="toggleBoleta()" class="w-full flex items-center justify-between gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-700 text-[14px]">
              <span><i class="fa-solid ${showBoleta ? 'fa-eye-slash' : 'fa-eye'} mr-1.5"></i>${showBoleta ? 'Ocultar boleta de productos' : 'Ver boleta de productos'} (${nItems})</span>
              <span class="w-11 h-6 rounded-full ${showBoleta ? 'bg-emerald-500' : 'bg-slate-400'} relative shrink-0"><span class="absolute top-0.5 ${showBoleta ? 'left-[22px]' : 'left-0.5'} w-5 h-5 rounded-full bg-white shadow"></span></span>
@@ -1014,7 +1018,7 @@
         <div class="grid grid-cols-4 gap-2">
           <button onclick="updateClientCompleteStatus(${c._idx}, 'ENTREGADO')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-check"></i></span>ENTREGADO</button>
           <button onclick="updateClientCompleteStatus(${c._idx}, 'RECHAZADO')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-xmark"></i></span>RECHAZAR</button>
-          <button onclick="updateClientCompleteStatus(${c._idx}, 'PARCIAL')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-box-open"></i></span>PARCIAL</button>
+          <button onclick="updateClientCompleteStatus(${c._idx}, 'PARCIAL')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-box-open"></i></span>PARCIAL</button>
           <button onclick="updateClientCompleteStatus(${c._idx}, 'REPASO')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-rotate-right"></i></span>REPASO</button>
         </div>
         <button onclick="updateClientCompleteStatus(${c._idx}, 'PENDIENTE')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl transition text-[11px] uppercase tracking-wide"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Marcar Pendiente (Restablecer)</button>${waBtn}`;
@@ -1110,7 +1114,6 @@
       selectClientForSidePanel(idx);
     }
 
-    // ---------- REPORTE A WHATSAPP ----------
     function buildWhatsAppReport(c, routeCode) {
       const money2 = n => (Number(n) || 0).toFixed(2);
       const f = computeFinancials([c]);
@@ -1136,7 +1139,6 @@
       window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildWhatsAppReport(c)), '_blank');
     }
 
-    // ---------- DETALLE DE RECHAZOS ----------
     let rejList = [], rejFilter = 'ALL', rejScope = 'driver';
     function collectRejections(scope) {
       const list = [];
@@ -1163,8 +1165,7 @@
     function exportRejectionsExcel(scope) {
       const col = collectRejections(scope || 'admin');
       if (!col.list.length) { alert('No hay rechazos para exportar.'); return; }
-      const d = new Date(); const pad = n => String(n).padStart(2, '0');
-      const fecha = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      const fecha = getTodayKey();
       const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
       const clientes = [], productos = [];
       col.list.forEach(({ c, route }) => {
@@ -1218,7 +1219,7 @@
         const c = r.c, k = all.indexOf(r), f = computeFinancials([c]);
         const prods = c.estado === 'PARCIAL' ? (c.items || []).filter(it => it.cantRechazada > 0).map(it =>
           `<li class="text-[12px] text-slate-600">${fmtQtyExcel(it.cantRechazada)} · ${esc(it.articulo || it.codArticulo || '')}</li>`).join('') : '';
-        return `<div class="border border-slate-200 rounded-xl p-3 ${c.estado === 'PARCIAL' ? 'bg-orange-50/60' : 'bg-rose-50/60'}">
+        return `<div class="border border-slate-200 rounded-xl p-3 ${c.estado === 'PARCIAL' ? 'bg-amber-50/70' : 'bg-rose-50/60'}">
           <div class="flex justify-between items-start gap-2">
             <p class="font-black text-slate-900 text-sm">#${esc(c.sec)} · ${esc(c.name)}</p>
             <span class="status-badge status-${c.estado} shrink-0">${c.estado}</span>
@@ -1238,7 +1239,6 @@
     function focusRej(k) { const r = rejList[k]; if (!r) return; closeRejections(); selectClientForSidePanel(r.c._idx, true, true); }
     function closeRejections() { document.getElementById('rejectModal').classList.add('hidden'); }
 
-    // ---------- PANEL DE BOLETA EN CELULAR ----------
     function isMobile() { return window.matchMedia('(max-width: 767px)').matches; }
     function setSheetLevel(n) {
       sheetLevel = n;
@@ -1311,7 +1311,6 @@
 
     document.getElementById('inputRouteCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadDriverRoute(); });
 
-    // ---------- GPS DEL CHOFER (SIEMPRE ACTIVO, NO SE DESACTIVA) ----------
     function setGpsLabel(t) { const el = document.getElementById('btnGpsLabel'); if (el) el.innerText = t; }
 
     function startGps() {
@@ -1404,7 +1403,9 @@
       if (lastGpsPos && here.distanceTo(lastGpsPos) < 5 && now - lastGpsSent < 20000) return;
       lastGpsSent = now; lastGpsPos = here;
       db.collection('trucks').doc(String(currentRouteCode)).set({
-        code: String(currentRouteCode), lat, lon,
+        code: String(currentRouteCode),
+        routeDate: getTodayKey(),
+        lat, lon,
         accuracy: Math.round(accuracy || 0),
         heading: (heading === null || heading === undefined || isNaN(heading)) ? null : Math.round(heading),
         speed: (speed === null || speed === undefined || isNaN(speed)) ? null : Math.round(speed * 3.6),
@@ -1421,7 +1422,6 @@
       }
     });
 
-    // ---------- CAMIONES EN VIVO (vista Admin) ----------
     function startTrucksListener() {
       if (trucksUnsub) return;
       trucksUnsub = db.collection('trucks').onSnapshot(snap => {
@@ -1447,10 +1447,12 @@
     function renderTracedRoutes() {
       if (!adminRouteLayer) return;
       adminRouteLayer.clearLayers();
+      const today = getTodayKey();
       Object.keys(trucksData).forEach(id => {
         if (selectedAdminRouteKey && selectedAdminRouteKey !== 'ALL' && String(selectedAdminRouteKey) !== String(id)) return;
         const t = trucksData[id];
-        const pts = t && Array.isArray(t.routePts) ? t.routePts.filter(p => typeof p.lat === 'number' && typeof p.lon === 'number') : [];
+        if (!t || t.routeDate !== today) return;
+        const pts = Array.isArray(t.routePts) ? t.routePts.filter(p => typeof p.lat === 'number' && typeof p.lon === 'number') : [];
         if (!pts.length) return;
         const line = pts.map(p => [p.lat, p.lon]);
         if (line.length > 1) adminRouteLayer.addLayer(L.polyline(line, { color: '#2563eb', weight: 5, opacity: 0.85, dashArray: '10 8' }));
@@ -1514,7 +1516,6 @@
       el.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> ' + n + ' clientes tienen la boleta guardada solo con códigos (carga antigua). Sube tu archivo en "2. Cargar Comprobantes" para que salgan los nombres de producto.';
     }
 
-    // ---------- VISTA ADMIN (mapa libre, sin bloqueo de arrastre/zoom) ----------
     function initAdminLMap() {
       if (!adminLMap) {
         adminLMap = L.map('adminLeafletMapContainer', {
@@ -1594,15 +1595,24 @@
       const bounds = [];
       clients.forEach(c => {
         if (!c.lat || !c.lon) return;
-        let color = '#64748b';
+        let color = '#9CA3AF';
         if (c.estado === 'ENTREGADO') color = '#10B981';
+        else if (c.estado === 'PARCIAL') color = '#F59E0B';
         else if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') color = '#EF4444';
-        else if (c.estado === 'PARCIAL') color = '#F97316';
-        else if (c.estado === 'REPASO') color = '#6366F1';
-        else color = getColorPorVendedor(c.vendedor);
 
-        const circle = L.circleMarker([c.lat, c.lon], { radius: 5, fillColor: color, color: '#ffffff', weight: 1.5, fillOpacity: 0.9 });
+        const circle = L.circleMarker([c.lat, c.lon], {
+          radius: 6,
+          fillColor: color,
+          color: '#ffffff',
+          weight: 1.5,
+          fillOpacity: 0.92
+        });
         circle.bindTooltip(`<b>#${c.sec} · ${esc(c.name)}</b><br>Vend: ${esc(c.vendedor)}<br>Estado: ${c.estado}`, { direction: 'top' });
+        circle.on('click', () => {
+          if (c.estado === 'ENTREGADO' || c.estado === 'PARCIAL' || c.estado === 'RECHAZADO' || c.estado === 'CERRADO') {
+            adminLMap.setView([c.lat, c.lon], 17, { animate: true });
+          }
+        });
         adminLayerGroup.addLayer(circle);
         bounds.push([c.lat, c.lon]);
       });
