@@ -220,7 +220,7 @@
               <div id="driverLeafletMapContainer" class="absolute inset-0 bg-slate-100 rounded-xl border border-slate-200 z-0"></div>
             </div>
 
-            <aside id="floatingSidePanel" data-level="1" class="hidden shrink-0 md:w-[360px] md:h-full bg-white rounded-xl border border-slate-300 shadow-lg flex-col overflow-hidden">
+            <aside id="floatingSidePanel" data-level="1" class="hidden shrink-0 md:w-[370px] md:h-full bg-white rounded-xl border border-slate-300 shadow-lg flex-col overflow-hidden">
               <div id="sheetHandle" onclick="cycleSheet()" class="items-center justify-center pt-2 pb-1 shrink-0 cursor-pointer"><span class="block w-12 h-1.5 rounded-full bg-slate-300"></span></div>
               <div class="flex justify-between items-center px-3 py-2 border-b border-slate-100 shrink-0 bg-slate-50">
                 <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -367,6 +367,7 @@
   <script>
     const ADMIN_PASSWORD = "bra151106";
     const GOOGLE_TILES = 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}';
+    const TRUCK_TRACE_TTL_SEC = 300; // 5 minutos sin señal = no mostrar trazo congelado
 
     const firebaseConfig = {
       apiKey: "AIzaSyACnclacLssdaufRdZxoiBkmfCFfGdoZiE",
@@ -394,6 +395,7 @@
     let lastGpsSent = 0, lastGpsPos = null, wakeLock = null;
     let gpsHeartbeatTimer = null;
     let sheetLevel = 1, sheetPrevLevel = 1;
+    let prunedStaleTrucksOnce = false;
 
     function getTodayKey() {
       const d = new Date();
@@ -415,6 +417,11 @@
       return tag;
     }
 
+    function truckAgeSec(t) {
+      const ms = t && t.updatedAt && t.updatedAt.toMillis ? t.updatedAt.toMillis() : null;
+      return ms ? Math.max(0, (Date.now() - ms) / 1000) : null;
+    }
+
     function isTruckUpdatedToday(t) {
       const ms = t && t.updatedAt && t.updatedAt.toMillis ? t.updatedAt.toMillis() : null;
       if (!ms) return false;
@@ -422,6 +429,11 @@
       const pad = n => String(n).padStart(2, '0');
       const truckDay = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       return truckDay === getTodayKey() && t.routeDate === getTodayKey();
+    }
+
+    function isTruckLive(t) {
+      const age = truckAgeSec(t);
+      return !!(t && isTruckUpdatedToday(t) && t.online !== false && age !== null && age < TRUCK_TRACE_TTL_SEC);
     }
 
     function splitQty(q) {
@@ -435,6 +447,22 @@
       if (paq) parts.push(paq + (paq === 1 ? ' paquete' : ' paquetes'));
       if (und) parts.push(und + (und === 1 ? ' unidad' : ' unidades'));
       return parts.length ? parts.join(' + ') : '0';
+    }
+
+    // Detecta cuántas unidades trae cada paquete desde el nombre (ej: 6BOT, 12BOT, 12P, 24UND)
+    function getPackSize(articulo) {
+      const s = String(articulo || '').toUpperCase();
+      const m = s.match(/(\d+)\s*(BOT|UND|UN|LAT|PZA|PZ|PQT|PAQ|P|U|LATA|BOTELLAS?)\b/);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > 0 && n <= 100) return n;
+      }
+      return 1;
+    }
+
+    function toRealUnits(qty, packSize) {
+      const { paq, und } = splitQty(qty);
+      return (paq * packSize) + und;
     }
 
     let showBoleta = false;
@@ -784,7 +812,7 @@
         currentClientsData = (doc.data().clients || []).map((c, i) => ({ ...c, _idx: i }));
         updateStatusCounters();
         applyDriverFilters();
-        if (selectedClientIndex !== null) selectClientForSidePanel(selectedClientIndex);
+        if (selectedClientIndex !== null) selectClientForSidePanel(selectedClientIndex, false, false, true);
       });
     }
 
@@ -895,7 +923,7 @@
         const original = c.items && c.items.length > 0 ? c.items.reduce((a, it) => a + (it.subtotalOriginal || 0), 0) : parseFloat(c.subtotal || 0);
         const current = c.estado === 'RECHAZADO' || c.estado === 'CERRADO' ? 0 : (c.items && c.items.length > 0 ? c.items.reduce((a, it) => a + (it.subtotalActual || 0), 0) : (c.estado === 'ENTREGADO' || c.estado === 'PARCIAL' ? parseFloat(c.subtotal || 0) : 0));
         prog += original;
-        if (c.estado === 'ENTREGADO' || c.estado === 'PARCIAL') { ent += current; rech += (original - current); }
+        if (c.estado === 'ENTREGADO' || c.estado === 'PARCIAL') { ent += current; rech += Math.max(0, original - current); }
         else if (c.estado === 'RECHAZADO' || c.estado === 'CERRADO') rech += original;
       });
       return { prog, ent, rech };
@@ -1036,10 +1064,19 @@
       panel.classList.remove('hidden'); panel.classList.add('flex');
 
       const totalActual = computeClientTotal(c);
+      const fClient = computeFinancials([c]);
 
       let itemsHtml = '';
       if (c.items && c.items.length > 0) {
         itemsHtml = c.items.map((item, i) => {
+          const packSize = getPackSize(item.articulo);
+          const totalUnits = toRealUnits(item.cantidad, packSize);
+          const rejUnits = Math.min(totalUnits, toRealUnits(item.cantRechazada || 0, packSize));
+          const delUnits = Math.max(0, totalUnits - rejUnits);
+
+          const montoDesc = Math.max(0, (item.subtotalOriginal || 0) - (item.subtotalActual || 0));
+          const montoEnt = item.subtotalActual || 0;
+
           let extraControls = '';
           if (c.estado === 'PARCIAL') {
             const r = splitQty(item.cantRechazada || 0), mx = splitQty(item.cantidad);
@@ -1063,14 +1100,31 @@
           const isBonif = item.subtotalOriginal === 0;
           const subtotalStyle = isBonif ? 'text-indigo-600' : (c.estado === 'RECHAZADO' || item.subtotalActual === 0 ? 'text-rose-600 line-through' : 'text-emerald-700');
           const labelBadge = isBonif ? '<span class="bg-indigo-100 text-indigo-700 text-[11px] px-1.5 py-0.5 rounded font-bold ml-1">BONIF</span>' : '';
-          const rechLine = item.cantRechazada > 0 ? `<br><span class="text-rose-600 font-bold">Rechaza: ${fmtQtyText(item.cantRechazada)}</span>` : '';
+          const packBadge = packSize > 1 ? `<span class="bg-slate-100 text-slate-600 text-[11px] px-1.5 py-0.5 rounded font-bold ml-1">x${packSize}</span>` : '';
+
+          const rechLine = rejUnits > 0
+            ? `<div class="mt-1.5 space-y-0.5 text-[13px] bg-slate-50 p-2 rounded-lg border border-slate-200">
+                 <div class="flex justify-between items-center text-rose-600 font-bold">
+                   <span>Rechaza: ${rejUnits} ${rejUnits === 1 ? 'unidad' : 'unidades'}</span>
+                   <span>- S/ ${money(montoDesc)}</span>
+                 </div>
+                 <div class="flex justify-between items-center text-emerald-700 font-bold">
+                   <span>Entrega: ${delUnits} ${delUnits === 1 ? 'unidad' : 'unidades'}</span>
+                   <span>S/ ${money(montoEnt)}</span>
+                 </div>
+               </div>`
+            : '';
 
           return `
           <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex justify-between items-start gap-3">
               <div class="flex-1 min-w-0">
-                <p class="font-extrabold text-slate-900 text-[16px] leading-snug break-words">${esc(item.articulo)} ${labelBadge}</p>
-                <p class="text-[14px] text-slate-600 mt-0.5 flex flex-wrap items-baseline gap-x-3">${item.codArticulo ? `<span class="text-[12px] text-slate-500 font-mono">Cód: ${esc(item.codArticulo)}</span>` : ''}<span>Pedida: <b class="text-slate-900 text-[16px]">${fmtQtyExcel(item.cantidad)}</b> <span class="text-[13px] text-slate-500">(${fmtQtyText(item.cantidad)})</span>${rechLine}</span></p>
+                <p class="font-extrabold text-slate-900 text-[16px] leading-snug break-words">${esc(item.articulo)} ${packBadge} ${labelBadge}</p>
+                <p class="text-[13px] text-slate-600 mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                  ${item.codArticulo ? `<span class="text-[12px] text-slate-500 font-mono">Cód: ${esc(item.codArticulo)}</span>` : ''}
+                  <span>Pedida: <b class="text-slate-900">${fmtQtyExcel(item.cantidad)}</b> (${fmtQtyText(item.cantidad)}${packSize > 1 ? ` · ${totalUnits} und.` : ''})</span>
+                </p>
+                ${rechLine}
               </div>
               <p class="text-[16px] font-black whitespace-nowrap ${subtotalStyle}">S/ ${money(item.subtotalActual)}</p>
             </div>
@@ -1080,6 +1134,39 @@
       } else {
         itemsHtml = '<p class="text-slate-400 text-center py-4 bg-white rounded-xl border border-slate-200 border-dashed">Sin artículos vinculados.</p>';
       }
+
+      const reasons = ['Dañado', 'Sin stock', 'Vencido', 'Error de pedido', 'Entrega Incompleta', 'Otro'];
+      const curReason = (c.obs || '').trim();
+      const isCustomReason = curReason && !reasons.slice(0, -1).some(r => r.toLowerCase() === curReason.toLowerCase());
+      const partialSummaryHtml = c.estado === 'PARCIAL' ? `
+        <div class="mt-2 bg-slate-900 text-white p-2.5 rounded-xl space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-300">Original boleta:</span>
+            <span class="font-bold">S/ ${money(fClient.prog)}</span>
+          </div>
+          <div class="flex justify-between text-emerald-300">
+            <span>A recibir (entrega):</span>
+            <span class="font-black text-sm">S/ ${money(fClient.ent)}</span>
+          </div>
+          <div class="flex justify-between text-rose-300 border-t border-slate-700 pt-1">
+            <span>Rechazado (diferencia):</span>
+            <span class="font-black text-sm">- S/ ${money(fClient.rech)}</span>
+          </div>
+          <div class="pt-1">
+            <label class="block text-[11px] font-bold text-amber-300 mb-1">Motivo del rechazo parcial</label>
+            <select id="partialReasonSelect" onchange="setPartialReason(${c._idx}, this.value)"
+              class="w-full bg-slate-800 text-white border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none">
+              ${reasons.map(m => {
+                const sel = (m === 'Otro' && isCustomReason) || curReason.toLowerCase() === m.toLowerCase() ? 'selected' : '';
+                return `<option value="${esc(m)}" ${sel}>${esc(m)}</option>`;
+              }).join('')}
+            </select>
+            <input id="partialReasonCustom" type="text" placeholder="Especificar motivo si elegiste Otro..."
+              value="${esc(isCustomReason ? curReason : '')}"
+              onchange="setPartialReason(${c._idx}, 'Otro', this.value)"
+              class="mt-1.5 w-full bg-slate-800 text-white border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs outline-none ${isCustomReason ? '' : 'hidden'}">
+          </div>
+        </div>` : '';
 
       document.getElementById('sidePanelHead').innerHTML = `
         <div class="flex justify-between items-start gap-2">
@@ -1094,7 +1181,8 @@
             <span class="text-emerald-700 font-black text-lg">S/ ${money(totalActual)}</span>
           </div>
           ${c.obs ? `<p class="text-rose-600 font-bold bg-rose-50 px-2 py-1 rounded mt-1 text-[11px]"><i class="fa-solid fa-circle-exclamation"></i> ${esc(c.obs)}</p>` : ''}
-        </div>`;
+        </div>
+        ${partialSummaryHtml}`;
 
       const stale = isStaleItems(c);
       const staleHtml = stale ? '<div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-lg p-2 font-bold text-[11px]"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Esta boleta quedó guardada solo con códigos (carga antigua). En Vista Admin vuelve a cargar los Comprobantes para ver los nombres.</div>' : '';
@@ -1114,6 +1202,9 @@
       lastPanelIdx = idx;
 
       const needsReport = c.estado === 'RECHAZADO' || c.estado === 'CERRADO' || c.estado === 'PARCIAL';
+      const partialOkBtn = c.estado === 'PARCIAL'
+        ? `<button id="btnConfirmPartial" onclick="confirmPartialOk(${c._idx})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl transition text-[12px] uppercase tracking-wide flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check text-base"></i> OK — Confirmar Parcial</button>`
+        : '';
       const waBtn = needsReport
         ? `<button onclick="sendWhatsAppReport(${c._idx})" class="w-full bg-[#128C7E] hover:bg-[#0f766b] text-white font-bold py-2.5 rounded-xl transition text-[12px] uppercase tracking-wide"><i class="fa-brands fa-whatsapp text-base mr-1.5"></i> Enviar reporte por WhatsApp</button>`
         : '';
@@ -1124,7 +1215,7 @@
           <button onclick="updateClientCompleteStatus(${c._idx}, 'PARCIAL')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-box-open"></i></span>PARCIAL</button>
           <button onclick="updateClientCompleteStatus(${c._idx}, 'REPASO')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition text-[11px] leading-tight"><span class="block text-lg"><i class="fa-solid fa-rotate-right"></i></span>REPASO</button>
         </div>
-        <button onclick="updateClientCompleteStatus(${c._idx}, 'PENDIENTE')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl transition text-[11px] uppercase tracking-wide"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Marcar Pendiente (Restablecer)</button>${waBtn}`;
+        <button onclick="updateClientCompleteStatus(${c._idx}, 'PENDIENTE')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl transition text-[11px] uppercase tracking-wide"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Marcar Pendiente (Restablecer)</button>${partialOkBtn}${waBtn}`;
 
       if (scrollToMap && !mapExpanded) {
         document.getElementById('mapCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1144,6 +1235,46 @@
       }
     }
 
+    async function setPartialReason(clientIdx, reason, customText) {
+      const client = currentClientsData[clientIdx];
+      if (!client) return;
+      const customInput = document.getElementById('partialReasonCustom');
+      if (reason === 'Otro') {
+        if (customInput) customInput.classList.remove('hidden');
+        client.obs = (customText || '').trim() || 'Otro';
+      } else {
+        if (customInput) { customInput.classList.add('hidden'); customInput.value = ''; }
+        client.obs = reason;
+      }
+      await saveClientsToFirebase();
+      renderClientsList();
+    }
+
+    async function confirmPartialOk(clientIdx) {
+      const client = currentClientsData[clientIdx];
+      if (!client) return;
+      const sel = document.getElementById('partialReasonSelect');
+      const custom = document.getElementById('partialReasonCustom');
+      if (sel) {
+        client.obs = sel.value === 'Otro'
+          ? ((custom && custom.value.trim()) || 'Otro')
+          : sel.value;
+      }
+      client.estado = 'PARCIAL';
+      await saveClientsToFirebase();
+      updateStatusCounters();
+      renderDriverLMapPoints();
+      renderClientsList();
+
+      const btn = document.getElementById('btnConfirmPartial');
+      if (btn) {
+        btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Guardado OK';
+        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        btn.classList.add('bg-slate-800');
+        setTimeout(() => selectClientForSidePanel(clientIdx, false, false, true), 900);
+      }
+    }
+
     async function updateItemPartialQty(clientIdx, itemIdx) {
       const p = parseInt((document.getElementById('rq-p-' + itemIdx) || {}).value, 10) || 0;
       const u = parseInt((document.getElementById('rq-u-' + itemIdx) || {}).value, 10) || 0;
@@ -1158,19 +1289,31 @@
       if (!client || !client.items[itemIdx]) return;
       const item = client.items[itemIdx];
 
+      const packSize = getPackSize(item.articulo);
+      const totalUnits = toRealUnits(item.cantidad, packSize);
+
       let rejectedQty = Math.round((parseFloat(rejectedQtyStr) || 0) * 1000) / 1000;
       if (rejectedQty < 0) rejectedQty = 0;
-      if (rejectedQty > item.cantidad) rejectedQty = item.cantidad;
+
+      const rejUnits = Math.min(totalUnits, toRealUnits(rejectedQty, packSize));
+      if (toRealUnits(rejectedQty, packSize) > totalUnits) {
+        const maxPaq = Math.floor(totalUnits / packSize);
+        const maxUnd = totalUnits % packSize;
+        rejectedQty = maxPaq + (maxUnd / 1000);
+      }
 
       item.cantRechazada = rejectedQty;
-      if (item.cantidad > 0) {
-        const unitPrice = item.subtotalOriginal / item.cantidad;
-        item.subtotalActual = (item.cantidad - item.cantRechazada) * unitPrice;
+      if (totalUnits > 0) {
+        const unitPrice = (item.subtotalOriginal || 0) / totalUnits;
+        const deliveredUnits = Math.max(0, totalUnits - rejUnits);
+        item.subtotalActual = Math.round(deliveredUnits * unitPrice * 100) / 100;
+      } else {
+        item.subtotalActual = 0;
       }
 
       await saveClientsToFirebase();
       renderClientsList();
-      selectClientForSidePanel(clientIdx);
+      selectClientForSidePanel(clientIdx, false, false, true);
     }
 
     async function updateClientCompleteStatus(idx, status) {
@@ -1200,7 +1343,7 @@
         }
       }
       else if (status === 'PARCIAL') {
-        customObs = "Entrega Incompleta";
+        customObs = client.obs || "Entrega Incompleta";
         if ((client.estado === 'RECHAZADO' || client.estado === 'CERRADO') && client.items) {
           client.items.forEach(item => { item.cantRechazada = 0; item.subtotalActual = item.subtotalOriginal; item.estadoItem = 'OK'; });
         }
@@ -1214,7 +1357,7 @@
       renderDriverLMapPoints();
       renderClientsList();
       updateStatusCounters();
-      selectClientForSidePanel(idx);
+      selectClientForSidePanel(idx, false, false, true);
     }
 
     function buildWhatsAppReport(c, routeCode) {
@@ -1227,11 +1370,14 @@
         'Subtotal: S/ ' + money2(f.prog)
       ];
       if (c.estado === 'PARCIAL') {
+        lines.push('A recibir: S/ ' + money2(f.ent));
         lines.push('Rechazado: S/ ' + money2(f.rech));
         (c.items || []).filter(it => it.cantRechazada > 0).forEach(it => {
-          lines.push('- ' + fmtQtyExcel(it.cantRechazada) + ' ' + (it.articulo || it.codArticulo || ''));
+          const packSize = getPackSize(it.articulo);
+          const rejUnits = toRealUnits(it.cantRechazada, packSize);
+          lines.push('- ' + rejUnits + ' und. ' + (it.articulo || it.codArticulo || ''));
         });
-        lines.push('Motivo: Entrega parcial');
+        lines.push('Motivo: ' + (c.obs || 'Entrega parcial'));
       } else {
         lines.push('Motivo: ' + (c.obs || 'Rechazado'));
       }
@@ -1277,17 +1423,19 @@
         clientes.push({
           'Fecha': fecha, 'Ruta': route, 'SEC': c.sec, 'Cód. Cliente': c.codCliente, 'Cliente': c.name,
           'Vendedor': c.vendedor, 'Tipo': parcial ? 'Parcial' : 'Rechazo total',
-          'Subtotal boleta': r2(f.prog), 'Monto rechazado': r2(f.rech),
-          'Motivo': parcial ? 'Entrega parcial' : (c.obs || 'Rechazado'), 'Dirección': c.domicilio || ''
+          'Subtotal boleta': r2(f.prog), 'A recibir': r2(f.ent), 'Monto rechazado': r2(f.rech),
+          'Motivo': c.obs || (parcial ? 'Entrega parcial' : 'Rechazado'), 'Dirección': c.domicilio || ''
         });
         (c.items || []).filter(it => it.cantRechazada > 0).forEach(it => {
           const sp = splitQty(it.cantRechazada);
+          const packSize = getPackSize(it.articulo);
+          const rejUnits = toRealUnits(it.cantRechazada, packSize);
           productos.push({
             'Fecha': fecha, 'Ruta': route, 'Cód. Cliente': c.codCliente, 'Cliente': c.name, 'Vendedor': c.vendedor,
             'Cód. Artículo': it.codArticulo || '', 'Producto': it.articulo || '',
-            'Cant. rechazada': Math.round(it.cantRechazada * 1000) / 1000, 'Paquetes': sp.paq, 'Unidades': sp.und,
+            'Und. rechazadas': rejUnits, 'Paquetes': sp.paq, 'Unidades': sp.und,
             'Importe rechazado': r2((it.subtotalOriginal || 0) - (it.subtotalActual || 0)),
-            'Motivo': parcial ? 'Entrega parcial' : (c.obs || 'Rechazado')
+            'Motivo': c.obs || (parcial ? 'Entrega parcial' : 'Rechazado')
           });
         });
       });
@@ -1295,7 +1443,7 @@
       if (window.XLSX) {
         const wb = XLSX.utils.book_new();
         const w1 = XLSX.utils.json_to_sheet(clientes);
-        w1['!cols'] = [10, 7, 6, 12, 38, 9, 14, 14, 15, 30, 40].map(w => ({ wch: w }));
+        w1['!cols'] = [10, 7, 6, 12, 38, 9, 14, 14, 14, 15, 30, 40].map(w => ({ wch: w }));
         XLSX.utils.book_append_sheet(wb, w1, 'Rechazos');
         const w2 = XLSX.utils.json_to_sheet(productos.length ? productos : [{ 'Aviso': 'Sin productos rechazados' }]);
         w2['!cols'] = [10, 7, 12, 38, 9, 13, 44, 14, 10, 10, 16, 30].map(w => ({ wch: w }));
@@ -1320,16 +1468,19 @@
         `Monto rechazado: <span class="text-rose-600">S/ ${money(money_)}</span>`;
       document.getElementById('rejectList').innerHTML = rows.length ? rows.map(r => {
         const c = r.c, k = all.indexOf(r), f = computeFinancials([c]);
-        const prods = c.estado === 'PARCIAL' ? (c.items || []).filter(it => it.cantRechazada > 0).map(it =>
-          `<li class="text-[12px] text-slate-600">${fmtQtyExcel(it.cantRechazada)} · ${esc(it.articulo || it.codArticulo || '')}</li>`).join('') : '';
+        const prods = c.estado === 'PARCIAL' ? (c.items || []).filter(it => it.cantRechazada > 0).map(it => {
+          const packSize = getPackSize(it.articulo);
+          const rejUnits = toRealUnits(it.cantRechazada, packSize);
+          return `<li class="text-[12px] text-slate-600">${rejUnits} und. · ${esc(it.articulo || it.codArticulo || '')}</li>`;
+        }).join('') : '';
         return `<div class="border border-slate-200 rounded-xl p-3 ${c.estado === 'PARCIAL' ? 'bg-amber-50/70' : 'bg-rose-50/60'}">
           <div class="flex justify-between items-start gap-2">
             <p class="font-black text-slate-900 text-sm">#${esc(c.sec)} · ${esc(c.name)}</p>
             <span class="status-badge status-${c.estado} shrink-0">${c.estado}</span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">Cód: ${esc(c.codCliente)} · Vend: ${esc(c.vendedor)}${scopeAdmin(r) ? ' · Ruta ' + esc(r.route) : ''}</p>
-          <p class="text-sm font-bold text-rose-700 mt-1">Rechazado: S/ ${money(f.rech)} <span class="text-slate-400 font-semibold">de S/ ${money(f.prog)}</span></p>
-          <p class="text-xs font-bold text-slate-700">Motivo: ${esc(c.estado === 'PARCIAL' ? 'Entrega parcial' : (c.obs || 'Rechazado'))}</p>
+          <p class="text-sm font-bold text-rose-700 mt-1">Rechazado: S/ ${money(f.rech)} · Entrega: <span class="text-emerald-700">S/ ${money(f.ent)}</span> <span class="text-slate-400 font-semibold">de S/ ${money(f.prog)}</span></p>
+          <p class="text-xs font-bold text-slate-700">Motivo: ${esc(c.obs || (c.estado === 'PARCIAL' ? 'Entrega parcial' : 'Rechazado'))}</p>
           ${prods ? `<ul class="mt-1 list-disc pl-5">${prods}</ul>` : ''}
           <div class="flex gap-2 mt-2">
             <button onclick="sendRejWA(${k})" class="flex-1 bg-[#128C7E] text-white font-bold py-2 rounded-lg text-xs"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button>
@@ -1532,48 +1683,83 @@
       }
     });
 
+    async function pruneStaleTrucks(snap) {
+      if (prunedStaleTrucksOnce || !snap) return;
+      prunedStaleTrucksOnce = true;
+      const staleDocs = [];
+      snap.forEach(d => {
+        if (!isTruckUpdatedToday(d.data())) staleDocs.push(d.ref);
+      });
+      if (!staleDocs.length) return;
+      try {
+        const batch = db.batch();
+        staleDocs.slice(0, 400).forEach(ref => batch.delete(ref));
+        await batch.commit();
+      } catch (e) {
+        console.warn('pruneStaleTrucks:', e);
+      }
+    }
+
     function startTrucksListener() {
       if (trucksUnsub) return;
       trucksUnsub = db.collection('trucks').onSnapshot(snap => {
         trucksData = {};
-        snap.forEach(d => { trucksData[d.id] = d.data(); });
+        snap.forEach(d => {
+          const data = d.data();
+          if (isTruckUpdatedToday(data)) trucksData[d.id] = data;
+        });
+        pruneStaleTrucks(snap);
         renderTrucks();
       }, err => {
         const el = document.getElementById('truckList');
         if (el) el.innerHTML = '<span class="text-rose-600">No se pudo leer la ubicación de camiones: ' + esc(err.message) + '</span>';
       });
-      if (!trucksTimer) trucksTimer = setInterval(renderTrucks, 30000);
+      if (!trucksTimer) trucksTimer = setInterval(renderTrucks, 15000);
     }
-    function truckAgeSec(t) {
-      const ms = t && t.updatedAt && t.updatedAt.toMillis ? t.updatedAt.toMillis() : null;
-      return ms ? Math.max(0, (Date.now() - ms) / 1000) : null;
-    }
+
     function fmtAge(sec) {
       if (sec === null) return 'sin hora';
       if (sec < 60) return 'hace ' + Math.round(sec) + ' s';
       if (sec < 3600) return 'hace ' + Math.round(sec / 60) + ' min';
       return 'hace ' + Math.round(sec / 3600) + ' h';
     }
+
     function renderTracedRoutes() {
       if (!adminRouteLayer) return;
       adminRouteLayer.clearLayers();
+      const today = getTodayKey();
+
       Object.keys(trucksData).forEach(id => {
         const t = trucksData[id];
-        if (!t || !isTruckUpdatedToday(t)) return;
+        if (!isTruckLive(t)) return;
+        if (t.routePtsDate && t.routePtsDate !== today) return;
+
         const routeCode = String(t.code || id.split('_')[0]);
         if (selectedAdminRouteKey && selectedAdminRouteKey !== 'ALL' && String(selectedAdminRouteKey) !== routeCode) return;
-        const pts = Array.isArray(t.routePts) ? t.routePts.filter(p => typeof p.lat === 'number' && typeof p.lon === 'number') : [];
+
+        const pts = Array.isArray(t.routePts)
+          ? t.routePts.filter(p => p && typeof p.lat === 'number' && typeof p.lon === 'number' && (!p.date || p.date === today))
+          : [];
         if (!pts.length) return;
+
         const line = pts.map(p => [p.lat, p.lon]);
-        if (line.length > 1) adminRouteLayer.addLayer(L.polyline(line, { color: '#2563eb', weight: 5, opacity: 0.85, dashArray: '10 8' }));
+        if (line.length > 1) {
+          adminRouteLayer.addLayer(L.polyline(line, { color: '#2563eb', weight: 5, opacity: 0.85, dashArray: '10 8' }));
+        }
         pts.forEach((p, k) => {
           adminRouteLayer.addLayer(L.marker([p.lat, p.lon], {
-            icon: L.divIcon({ className: 'route-num', html: '<div style="background:#2563eb;color:#fff;border:2px solid #fff;border-radius:999px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;box-shadow:0 1px 4px rgba(0,0,0,.4)">' + (k + 1) + '</div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+            icon: L.divIcon({
+              className: 'route-num',
+              html: `<div style="background:#2563eb;color:#fff;border:2px solid #fff;border-radius:999px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k + 1}</div>`,
+              iconSize: [22, 22],
+              iconAnchor: [11, 11]
+            }),
             zIndexOffset: 1000
-          }).bindTooltip((t.label || ('Ruta ' + id)) + ' · parada ' + (k + 1) + ': #' + esc(p.sec) + ' ' + esc(p.name || ''), { direction: 'top' }));
+          }).bindTooltip(`${esc(t.label || ('Ruta ' + id))} · parada ${k + 1}: #${esc(p.sec)} ${esc(p.name || '')}`, { direction: 'top' }));
         });
       });
     }
+
     function renderTrucks() {
       if (!adminLMap || !adminTruckLayer) return;
       renderTracedRoutes();
@@ -1581,14 +1767,13 @@
       Object.keys(trucksData).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).forEach(id => {
         const t = trucksData[id];
         if (!t || typeof t.lat !== 'number' || typeof t.lon !== 'number') return;
-        if (!isTruckUpdatedToday(t)) return;
+        if (!isTruckLive(t)) return;
         seen.add(id);
         const age = truckAgeSec(t);
-        const live = t.online !== false && age !== null && age < 180;
-        const color = live ? '#16a34a' : '#64748b';
+        const color = '#16a34a';
         const displayLabel = t.label || ('T' + id);
         const icon = L.divIcon({ className: 'truck-wrap', html: '<div class="truck-pin" style="background:' + color + '"><i class="fa-solid fa-truck"></i> ' + esc(displayLabel) + '</div>', iconSize: [0, 0] });
-        const tip = '<b>' + esc(displayLabel) + '</b><br>' + fmtAge(age) + (t.speed !== null && t.speed !== undefined ? ' · ' + t.speed + ' km/h' : '') + (live ? ' · GPS activo' : '<br>(sin señal reciente)');
+        const tip = '<b>' + esc(displayLabel) + '</b><br>' + fmtAge(age) + (t.speed !== null && t.speed !== undefined ? ' · ' + t.speed + ' km/h' : '') + ' · GPS activo';
         let m = truckMarkers[id];
         if (!m) {
           m = L.marker([t.lat, t.lon], { icon, zIndexOffset: 2000 }).addTo(adminTruckLayer);
@@ -1598,17 +1783,17 @@
         } else {
           m.setLatLng([t.lat, t.lon]); m.setIcon(icon); m.setTooltipContent(tip);
         }
-        chips.push('<button data-id="' + esc(id) + '" onclick="focusTruck(this.dataset.id)" class="px-3 py-1 rounded-xl border bg-white shadow-sm hover:bg-indigo-50 ' + (live ? 'border-emerald-300 text-emerald-700' : 'border-slate-300 text-slate-500') + '"><i class="fa-solid fa-truck mr-1"></i> ' + esc(displayLabel) + ' · ' + fmtAge(age) + '</button>');
+        chips.push('<button data-id="' + esc(id) + '" onclick="focusTruck(this.dataset.id)" class="px-3 py-1 rounded-xl border bg-white shadow-sm hover:bg-indigo-50 border-emerald-300 text-emerald-700"><i class="fa-solid fa-truck mr-1"></i> ' + esc(displayLabel) + ' · ' + fmtAge(age) + '</button>');
       });
       Object.keys(truckMarkers).forEach(id => { if (!seen.has(id)) { adminTruckLayer.removeLayer(truckMarkers[id]); delete truckMarkers[id]; } });
       const list = document.getElementById('truckList');
       if (!list) return;
       if (chips.length > 1) chips.unshift('<button onclick="fitTrucks()" class="px-3 py-1 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-700 shadow-sm"><i class="fa-solid fa-location-crosshairs mr-1"></i> Ver todos</button>');
-      list.innerHTML = chips.length ? chips.join('') : '<span class="text-slate-400 font-normal">Ningún camión ha enviado ubicación hoy todavía.</span>';
+      list.innerHTML = chips.length ? chips.join('') : '<span class="text-slate-400 font-normal">Ningún camión activo en este momento.</span>';
     }
     function focusTruck(id) { const t = trucksData[id]; if (t && adminLMap) adminLMap.setView([t.lat, t.lon], 16, { animate: true }); }
     function fitTrucks() {
-      const pts = Object.values(trucksData).filter(t => t && isTruckUpdatedToday(t) && typeof t.lat === 'number').map(t => [t.lat, t.lon]);
+      const pts = Object.values(trucksData).filter(t => t && isTruckLive(t) && typeof t.lat === 'number').map(t => [t.lat, t.lon]);
       if (pts.length && adminLMap) adminLMap.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
     }
     function resetAdminMapView() {
@@ -1719,7 +1904,7 @@
           weight: 1.5,
           fillOpacity: 0.92
         });
-        circle.bindTooltip(`<b>#${c.sec} · ${esc(c.name)}</b><br>Vend: ${esc(c.vendedor)}<br>Estado: ${c.estado}`, { direction: 'top' });
+        circle.bindTooltip(`<b>#${esc(c.sec)} · ${esc(c.name)}</b><br>Vend: ${esc(c.vendedor)}<br>Estado: ${c.estado}`, { direction: 'top' });
         circle.on('click', () => {
           if (c.estado === 'ENTREGADO' || c.estado === 'PARCIAL' || c.estado === 'RECHAZADO' || c.estado === 'CERRADO') {
             adminLMap.setView([c.lat, c.lon], 17, { animate: true });
