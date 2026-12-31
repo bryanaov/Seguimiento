@@ -119,25 +119,13 @@
             <i class="fa-solid fa-truck-arrow-right text-2xl"></i>
           </div>
           <h2 class="text-lg font-black text-slate-900">Acceso a Ruta de Reparto</h2>
-          <p class="text-xs text-slate-500 font-medium">Ingresa tu código de ruta y selecciona tu rol en el camión</p>
+          <p class="text-xs text-slate-500 font-medium">Ingresa tu código de ruta asignado</p>
         </div>
         <div class="space-y-3 pt-2">
           <div>
             <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">Código de Ruta</label>
             <input type="text" id="inputRouteCode" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-base uppercase font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition" placeholder="EJ. 28">
           </div>
-          <div>
-            <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">Tripulante (para distinguir en el mapa)</label>
-            <select id="inputCrewSlot" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
-              <option value="1">1 - Chofer (T_1)</option>
-              <option value="2">2 - Auxiliar 1 (T_2)</option>
-              <option value="3">3 - Auxiliar 2 (T_3)</option>
-              <option value="4">4 - Auxiliar 3 (T_4)</option>
-            </select>
-          </div>
-          <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-semibold">
-            <i class="fa-solid fa-location-dot mr-1"></i> Al ingresar se solicitará el GPS de forma obligatoria para registrar la ubicación del camión.
-          </p>
           <button onclick="loadDriverRoute()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-right-to-bracket"></i> Ingresar a Ruta
           </button>
@@ -148,7 +136,7 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-center gap-3">
           <div class="space-y-0.5">
             <h3 class="font-black text-slate-900 text-xl" id="driverRouteTitle">Ruta #</h3>
-            <p class="text-xs text-emerald-600 font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sincronizado · GPS siempre activo</p>
+            <p class="text-xs text-emerald-600 font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sincronizado · GPS activo</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="centerDriverMapOnPoints()" class="px-3.5 py-2 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-xl border border-indigo-200 flex items-center gap-1.5 shadow-sm">
@@ -395,7 +383,7 @@
     let driverLayerGroup = null; let adminLayerGroup = null; let routePolyline = null;
     let currentClientsData = []; let filteredClientsData = [];
     let currentRouteCode = null; let currentDocId = null;
-    let currentCrewSlot = '1'; let currentTruckId = null;
+    let currentDeviceTag = ''; let currentTruckId = null;
     let selectedRouteIndexes = []; let isInitialFitBoundsDone = false;
     let adminAllRoutesMap = {}; let selectedAdminRouteKey = 'ALL';
     let adminMapFittedOnce = false;
@@ -413,9 +401,18 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
-    function getCrewLabel(slot) {
-      const map = { '1': 'Chofer', '2': 'Auxiliar 1', '3': 'Auxiliar 2', '4': 'Auxiliar 3' };
-      return map[String(slot)] || ('Tripulante ' + slot);
+    function getAutoDeviceTag() {
+      const key = 'courier_tp_device_tag';
+      let tag = '';
+      try { tag = localStorage.getItem(key) || ''; } catch (e) {}
+      if (!tag) {
+        const rand = (crypto && crypto.randomUUID)
+          ? crypto.randomUUID().slice(0, 4).toUpperCase()
+          : Math.random().toString(36).slice(2, 6).toUpperCase();
+        tag = 'D' + rand;
+        try { localStorage.setItem(key, tag); } catch (e) {}
+      }
+      return tag;
     }
 
     function isTruckUpdatedToday(t) {
@@ -750,14 +747,13 @@
 
     async function loadDriverRoute() {
       const inputCode = normCode(document.getElementById('inputRouteCode').value);
-      const slot = (document.getElementById('inputCrewSlot')?.value || '1').trim();
       if (!inputCode) return alert("Ingresa tu código de ruta.");
 
       let firstPos;
       try {
         firstPos = await requireLocationPermission();
       } catch (e) {
-        return alert("Debes activar y permitir el GPS para ingresar a la ruta. Sin ubicación no se puede iniciar el reparto.");
+        return alert("Debes activar y permitir el GPS para ingresar a la ruta.");
       }
 
       let docSnap;
@@ -768,8 +764,8 @@
       if (unsubscribeRoute) { unsubscribeRoute(); unsubscribeRoute = null; }
       currentDocId = docSnap.id;
       currentRouteCode = normCode(docSnap.data().code || inputCode);
-      currentCrewSlot = slot;
-      currentTruckId = `${currentRouteCode}_${currentCrewSlot}`;
+      currentDeviceTag = getAutoDeviceTag();
+      currentTruckId = `${currentRouteCode}_${currentDeviceTag}`;
 
       isInitialFitBoundsDone = false;
       selectedRouteIndexes = [];
@@ -777,7 +773,7 @@
 
       document.getElementById('driverLoginCard').classList.add('hidden');
       document.getElementById('driverRouteContainer').classList.remove('hidden');
-      document.getElementById('driverRouteTitle').innerText = `Ruta #${currentRouteCode} · T${currentRouteCode}_${currentCrewSlot} (${getCrewLabel(currentCrewSlot)})`;
+      document.getElementById('driverRouteTitle').innerText = `Ruta #${currentRouteCode} · T${currentTruckId}`;
       initDriverLMap();
 
       startGps();
@@ -1413,7 +1409,7 @@
       pointCircles.clear(); if (labelLayer) labelLayer.clearLayers();
       stopGps(true); gpsFollow = false; sheetLevel = 1; sheetPrevLevel = 1; document.getElementById('floatingSidePanel').dataset.level = '1';
       currentClientsData = []; filteredClientsData = []; currentRouteCode = null; currentDocId = null;
-      currentTruckId = null; currentCrewSlot = '1';
+      currentTruckId = null; currentDeviceTag = '';
       document.getElementById('driverRouteContainer').classList.add('hidden');
       document.getElementById('driverLoginCard').classList.remove('hidden');
     }
@@ -1516,9 +1512,8 @@
       db.collection('trucks').doc(currentTruckId).set({
         id: currentTruckId,
         code: String(currentRouteCode),
-        slot: String(currentCrewSlot),
-        role: getCrewLabel(currentCrewSlot),
-        label: `T${currentRouteCode}_${currentCrewSlot}`,
+        deviceTag: String(currentDeviceTag),
+        label: `T${currentTruckId}`,
         routeDate: getTodayKey(),
         lat, lon,
         accuracy: Math.round(accuracy || 0),
@@ -1593,7 +1588,7 @@
         const color = live ? '#16a34a' : '#64748b';
         const displayLabel = t.label || ('T' + id);
         const icon = L.divIcon({ className: 'truck-wrap', html: '<div class="truck-pin" style="background:' + color + '"><i class="fa-solid fa-truck"></i> ' + esc(displayLabel) + '</div>', iconSize: [0, 0] });
-        const tip = '<b>' + esc(displayLabel) + (t.role ? ' · ' + esc(t.role) : '') + '</b><br>' + fmtAge(age) + (t.speed !== null && t.speed !== undefined ? ' · ' + t.speed + ' km/h' : '') + (live ? ' · GPS activo' : '<br>(sin señal reciente)');
+        const tip = '<b>' + esc(displayLabel) + '</b><br>' + fmtAge(age) + (t.speed !== null && t.speed !== undefined ? ' · ' + t.speed + ' km/h' : '') + (live ? ' · GPS activo' : '<br>(sin señal reciente)');
         let m = truckMarkers[id];
         if (!m) {
           m = L.marker([t.lat, t.lon], { icon, zIndexOffset: 2000 }).addTo(adminTruckLayer);
